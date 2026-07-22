@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Employee Portal</title>
+    <style>
+        body { font-family: Arial, sans-serif; text-align: center; padding: 60px; background: #f0f2f5; }
+        h1 { color: #333; }
+        a.btn { display: inline-block; margin-top: 20px; padding: 14px 32px;
+                background: #0066cc; color: white; text-decoration: none;
+                border-radius: 6px; font-size: 16px; }
+        a.btn:hover { background: #0052a3; }
+    </style>
+</head>
+<body>
+    <h1>Employee Portal</h1>
+    <p>Welcome to the company sign-in system.</p>
+    <a href="{{ url_for('signin') }}" class="btn">Employee Sign In</a>
+</body>
+</html>

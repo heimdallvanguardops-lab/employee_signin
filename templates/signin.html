@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Employee Sign In</title>
+    <style>
+        body { font-family: Arial, sans-serif; background: #f0f2f5; display: flex;
+               justify-content: center; align-items: center; min-height: 100vh; margin: 0; }
+        .card { background: white; padding: 40px; border-radius: 10px;
+                box-shadow: 0 2px 12px rgba(0,0,0,0.1); width: 360px; }
+        h2 { text-align: center; color: #333; margin-bottom: 24px; }
+        label { display: block; margin-bottom: 6px; color: #555; font-size: 14px; }
+        input { width: 100%; padding: 10px; margin-bottom: 16px; border: 1px solid #ddd;
+                border-radius: 5px; box-sizing: border-box; font-size: 14px; }
+        button { width: 100%; padding: 12px; background: #0066cc; color: white;
+                 border: none; border-radius: 5px; font-size: 16px; cursor: pointer; }
+        button:hover { background: #0052a3; }
+        .alert { padding: 10px; border-radius: 5px; margin-bottom: 16px; font-size: 14px; }
+        .alert-danger { background: #fde8e8; color: #c0392b; }
+        .alert-success { background: #e8f5e9; color: #27ae60; }
+        .back { text-align: center; margin-top: 16px; font-size: 13px; }
+        .back a { color: #0066cc; text-decoration: none; }
+    </style>
+</head>
+<body>
+    <div class="card">
+        <h2>Employee Sign In</h2>
+        {% with messages = get_flashed_messages(with_categories=true) %}
+          {% for category, message in messages %}
+            <div class="alert alert-{{ category }}">{{ message }}</div>
+          {% endfor %}
+        {% endwith %}
+        <form method="POST">
+            <label for="email">Email Address</label>
+            <input type="email" id="email" name="email" required placeholder="you@company.com">
+            <label for="password">Password</label>
+            <input type="password" id="password" name="password" required placeholder="••••••••">
+            <button type="submit">Sign In</button>
+        </form>
+        <div class="back"><a href="{{ url_for('index') }}">← Back to Home</a></div>
+    </div>
+</body>
+</html>

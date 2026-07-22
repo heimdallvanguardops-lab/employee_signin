@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard</title>
+    <style>
+        body { font-family: Arial, sans-serif; background: #f0f2f5; padding: 40px; }
+        .card { background: white; padding: 30px; border-radius: 10px;
+                box-shadow: 0 2px 12px rgba(0,0,0,0.1); max-width: 500px; margin: auto; }
+        h2 { color: #333; }
+        p { color: #555; }
+        a.btn { display: inline-block; margin-top: 20px; padding: 10px 24px;
+                background: #cc3300; color: white; text-decoration: none;
+                border-radius: 5px; font-size: 14px; }
+        a.btn:hover { background: #a82700; }
+    </style>
+</head>
+<body>
+    <div class="card">
+        <h2>Welcome, {{ name }}!</h2>
+        <p>You are successfully signed in.</p>
+        <p>Sign-in time has been recorded.</p>
+        <a href="{{ url_for('signout') }}" class="btn">Sign Out</a>
+    </div>
+</body>
+</html>
