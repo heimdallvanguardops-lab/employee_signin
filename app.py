@@ -325,39 +325,43 @@ def login():
     if request.method == "POST":
         username = request.form.get("username", "").strip()
         password = request.form.get("password", "")
-        user = fetch_one(
-            "SELECT app_user_id, username, display_name, password_hash, active "
-            "FROM atlas_app.app_users WHERE lower(username)=lower(%s)",
-            (username,),
-        )
-        if not user or not user["active"] or not check_password_hash(user["password_hash"], password):
-            flash("The username or password was not accepted.", "danger")
-        else:
-            session.clear()
-            session["user_id"] = str(user["app_user_id"])
-            session["display_name"] = user["display_name"]
-            
-            # Fetch user's role and job title by matching display_name with employees
-            user_info = fetch_one(
-                """SELECT e.job_title, jtr.role_id
-                   FROM hvo.employees e
-                   JOIN hvo.people p ON e.person_id = p.person_id
-                   LEFT JOIN hvo_admin.job_title_roles jtr ON e.job_title = jtr.job_title
-                   WHERE p.first_name = %s OR CONCAT(p.first_name, ' ', p.last_name) = %s
-                   LIMIT 1""",
-                (user["display_name"], user["display_name"]),
+        try:
+            user = fetch_one(
+                "SELECT app_user_id, username, display_name, password_hash, active "
+                "FROM atlas_app.app_users WHERE lower(username)=lower(%s)",
+                (username,),
             )
-            
-            if user_info:
-                session["job_title"] = user_info.get("job_title", "")
-                session["role_id"] = str(user_info.get("role_id", "")) if user_info.get("role_id") else None
-            
-            # Fetch and store user's permissions
-            permissions = get_user_permissions(user["app_user_id"])
-            session["permissions"] = permissions if permissions else []
-            
-            execute("UPDATE atlas_app.app_users SET last_login_at=clock_timestamp() WHERE app_user_id=%s", (user["app_user_id"],))
-            return redirect(url_for("dashboard"))
+            if not user or not user["active"] or not check_password_hash(user["password_hash"], password):
+                flash("The username or password was not accepted.", "danger")
+            else:
+                session.clear()
+                session["user_id"] = str(user["app_user_id"])
+                session["display_name"] = user["display_name"]
+
+                # Fetch user's role and job title by matching display_name with employees
+                user_info = fetch_one(
+                    """SELECT e.job_title, jtr.role_id
+                       FROM hvo.employees e
+                       JOIN hvo.people p ON e.person_id = p.person_id
+                       LEFT JOIN hvo_admin.job_title_roles jtr ON e.job_title = jtr.job_title
+                       WHERE p.first_name = %s OR CONCAT(p.first_name, ' ', p.last_name) = %s
+                       LIMIT 1""",
+                    (user["display_name"], user["display_name"]),
+                )
+
+                if user_info:
+                    session["job_title"] = user_info.get("job_title", "")
+                    session["role_id"] = str(user_info.get("role_id", "")) if user_info.get("role_id") else None
+
+                # Fetch and store user's permissions
+                permissions = get_user_permissions(user["app_user_id"])
+                session["permissions"] = permissions if permissions else []
+
+                execute("UPDATE atlas_app.app_users SET last_login_at=clock_timestamp() WHERE app_user_id=%s", (user["app_user_id"],))
+                return redirect(url_for("dashboard"))
+        except Exception:
+            app.logger.exception("Login failed due to backend error")
+            flash("Login is temporarily unavailable. Please contact support.", "danger")
     return render_template("login.html")
 
 
