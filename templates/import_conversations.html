@@ -1,0 +1,97 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="container">
+  <h1>Import Conversations</h1>
+  <p class="subtitle">Upload ChatGPT conversation exports (JSON or TXT format)</p>
+  
+  <form method="post" enctype="multipart/form-data" class="import-form">
+    <div class="form-group">
+      <label for="files">Select Conversation Files:</label>
+      <input type="file" id="files" name="files" multiple accept=".json,.txt" required>
+      <small>Select one or more ChatGPT export files</small>
+    </div>
+    
+    <div class="form-actions">
+      <button type="submit" class="btn btn-primary">Import Conversations</button>
+      <a href="{{ url_for('conversations_list') }}" class="btn btn-secondary">Cancel</a>
+    </div>
+  </form>
+  
+  <div class="help-section">
+    <h3>How to Export from ChatGPT:</h3>
+    <ol>
+      <li>Open ChatGPT at chat.openai.com</li>
+      <li>Click on a conversation to open it</li>
+      <li>Click the menu (⋮) in the top right</li>
+      <li>Select "Export as JSON" or "Share/Export"</li>
+      <li>Save the file and upload it here</li>
+    </ol>
+    
+    <h3>Bulk Export:</h3>
+    <ol>
+      <li>Go to ChatGPT account settings</li>
+      <li>Click "Data export"</li>
+      <li>Request your data export</li>
+      <li>Download and unzip the file</li>
+      <li>Upload the conversations JSON files</li>
+    </ol>
+  </div>
+</div>
+
+<style>
+  .import-form {
+    background: rgba(255, 255, 255, 0.05);
+    padding: 2rem;
+    border-radius: 8px;
+    margin: 2rem 0;
+  }
+  
+  .form-group {
+    margin-bottom: 1.5rem;
+  }
+  
+  .form-group label {
+    display: block;
+    margin-bottom: 0.5rem;
+    font-weight: 600;
+  }
+  
+  .form-group input[type="file"] {
+    display: block;
+    width: 100%;
+    padding: 0.75rem;
+    border: 2px dashed rgba(255, 255, 255, 0.2);
+    border-radius: 4px;
+    cursor: pointer;
+  }
+  
+  .form-group small {
+    display: block;
+    margin-top: 0.5rem;
+    opacity: 0.7;
+  }
+  
+  .form-actions {
+    display: flex;
+    gap: 1rem;
+    margin-top: 2rem;
+  }
+  
+  .help-section {
+    background: rgba(255, 255, 255, 0.02);
+    padding: 1.5rem;
+    border-radius: 8px;
+    margin-top: 2rem;
+  }
+  
+  .help-section h3 {
+    margin-top: 1rem;
+    margin-bottom: 0.5rem;
+  }
+  
+  .help-section ol {
+    margin-left: 1.5rem;
+    line-height: 1.8;
+  }
+</style>
+{% endblock %}

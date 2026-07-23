@@ -1,0 +1,261 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="content">
+  <div class="page-header">
+    <h1>📨 Messages</h1>
+  </div>
+
+  <div class="messaging-container">
+    <!-- Sidebar: Conversations List -->
+    <aside class="messages-sidebar">
+      <div class="sidebar-header">
+        <h3>Conversations</h3>
+        <button class="btn-small" onclick="toggleNewConversation()">+ New</button>
+      </div>
+
+      <!-- New Conversation Form -->
+      <div id="newConvForm" class="new-conversation-form" style="display: none;">
+        <form method="POST" action="{{ url_for('create_group_conversation') }}">
+          <div class="form-group">
+            <label>Conversation Name (optional)</label>
+            <input type="text" name="conversation_name" placeholder="Leave blank for direct message">
+          </div>
+          <div class="form-group">
+            <label>Add Participants</label>
+            <select name="participants" multiple style="height: 150px;">
+              {% for emp in employees %}
+              <option value="{{ emp.app_user_id }}">{{ emp.display_name }}</option>
+              {% endfor %}
+            </select>
+            <small>Ctrl+Click to select multiple</small>
+          </div>
+          <div class="form-actions">
+            <button type="submit" class="btn">Create</button>
+            <button type="button" class="btn-secondary" onclick="toggleNewConversation()">Cancel</button>
+          </div>
+        </form>
+      </div>
+
+      <!-- Quick Message Form -->
+      <div class="quick-message">
+        <h4>Quick Message</h4>
+        <form>
+          <select id="quickMessageSelect" onchange="startDirectMessage(this.value)">
+            <option value="">Select an employee...</option>
+            {% for emp in employees %}
+            <option value="{{ emp.app_user_id }}">{{ emp.display_name }}</option>
+            {% endfor %}
+          </select>
+        </form>
+      </div>
+
+      <!-- Conversations List -->
+      <div class="conversations-list">
+        {% if conversations %}
+          {% for conv in conversations %}
+          <a href="{{ url_for('view_conversation', conversation_id=conv.conversation_id) }}" 
+             class="conversation-item">
+            <div class="conv-name">
+              {% if conv.conversation_name %}
+                {{ conv.conversation_name }}
+              {% else %}
+                {{ conv.participant_names or 'Unknown' }}
+              {% endif %}
+            </div>
+            <div class="conv-meta">
+              <span class="conv-count">{{ conv.message_count }} messages</span>
+              <span class="conv-time">{{ conv.last_message_at.strftime('%m/%d') if conv.last_message_at else 'No messages' }}</span>
+            </div>
+          </a>
+          {% endfor %}
+        {% else %}
+          <div class="empty-state">
+            <p>No conversations yet. Start a new one!</p>
+          </div>
+        {% endif %}
+      </div>
+    </aside>
+
+    <!-- Main Content Area -->
+    <div class="messages-main">
+      <div class="empty-state-large">
+        <h2>Select a conversation to start messaging</h2>
+        <p>Create a new conversation or select one from the list to begin</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<style>
+.messaging-container {
+  display: flex;
+  height: calc(100vh - 200px);
+  gap: 1px;
+  background: #e0e0e0;
+}
+
+.messages-sidebar {
+  width: 300px;
+  background: #f5f5f5;
+  display: flex;
+  flex-direction: column;
+  border-right: 1px solid #ddd;
+}
+
+.sidebar-header {
+  padding: 15px;
+  border-bottom: 1px solid #ddd;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.sidebar-header h3 {
+  margin: 0;
+  font-size: 18px;
+}
+
+.new-conversation-form {
+  padding: 15px;
+  border-bottom: 1px solid #ddd;
+  background: #fff;
+}
+
+.new-conversation-form .form-group {
+  margin-bottom: 10px;
+}
+
+.new-conversation-form label {
+  display: block;
+  font-size: 12px;
+  font-weight: 600;
+  margin-bottom: 5px;
+  color: #666;
+}
+
+.new-conversation-form input,
+.new-conversation-form select {
+  width: 100%;
+  padding: 8px;
+  border: 1px solid #ddd;
+  border-radius: 4px;
+  font-size: 13px;
+}
+
+.form-actions {
+  display: flex;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.form-actions button {
+  flex: 1;
+  padding: 8px;
+  border: none;
+  border-radius: 4px;
+  cursor: pointer;
+  font-size: 13px;
+}
+
+.form-actions .btn {
+  background: #007bff;
+  color: white;
+}
+
+.form-actions .btn-secondary {
+  background: #e0e0e0;
+  color: #333;
+}
+
+.quick-message {
+  padding: 15px;
+  background: #fff;
+  border-bottom: 1px solid #ddd;
+}
+
+.quick-message h4 {
+  margin: 0 0 8px 0;
+  font-size: 12px;
+  color: #666;
+}
+
+.quick-message select {
+  width: 100%;
+  padding: 8px;
+  border: 1px solid #ddd;
+  border-radius: 4px;
+  font-size: 13px;
+}
+
+.conversations-list {
+  flex: 1;
+  overflow-y: auto;
+}
+
+.conversation-item {
+  display: block;
+  padding: 12px 15px;
+  border-bottom: 1px solid #e0e0e0;
+  text-decoration: none;
+  color: #333;
+  transition: background 0.2s;
+}
+
+.conversation-item:hover {
+  background: #e8e8e8;
+}
+
+.conv-name {
+  font-weight: 500;
+  font-size: 14px;
+  margin-bottom: 4px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.conv-meta {
+  display: flex;
+  justify-content: space-between;
+  font-size: 12px;
+  color: #999;
+}
+
+.messages-main {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: white;
+}
+
+.empty-state-large {
+  text-align: center;
+  color: #999;
+}
+
+.empty-state-large h2 {
+  margin: 0 0 10px 0;
+  color: #666;
+}
+
+.empty-state {
+  padding: 30px 15px;
+  text-align: center;
+  color: #999;
+}
+</style>
+
+<script>
+function toggleNewConversation() {
+  const form = document.getElementById('newConvForm');
+  form.style.display = form.style.display === 'none' ? 'block' : 'none';
+}
+
+function startDirectMessage(userId) {
+  if (userId) {
+    window.location.href = `/messages/start/${userId}`;
+  }
+}
+</script>
+{% endblock %}

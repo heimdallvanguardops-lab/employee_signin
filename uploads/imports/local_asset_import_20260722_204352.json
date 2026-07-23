@@ -1,0 +1,14 @@
+{
+  "imported_at": "2026-07-23T00:43:52.929921+00:00",
+  "project_root": "C:\\Users\\drtho\\OneDrive\\Desktop\\Project_Atlas",
+  "documents_found": 79,
+  "images_found": 18,
+  "documents_copied": 1,
+  "images_copied": 0,
+  "documents_skipped": 78,
+  "images_skipped": 18,
+  "documents_registered_in_db": 79,
+  "documents_skipped_db_dedupe": 0,
+  "dedupe_enabled": true,
+  "errors": []
+}

@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ title or 'HVO-EIMS Atlas' }}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='atlas.css') }}">
+</head>
+<body>
+{% if session.get('user_id') %}
+<div class="shell">
+  <header class="topbar">
+    <div class="topbar-brand">
+      <img src="{{ url_for('static', filename='images/heimdall-logo.png') }}" alt="Heimdall Vanguard Operations" title="Heimdall Vanguard Operations, LLC" class="logo-image">
+    </div>
+    <nav class="topnav">
+      <a href="{{ url_for('dashboard') }}">Command Deck</a>
+      <div class="nav-group">
+        <span class="nav-group-label">Staff ▾</span>
+        <div class="nav-dropdown">
+          <a href="{{ url_for('employees') }}">Employees</a>
+          {% if 'hr.view_all_employees' in session.get('permissions', []) %}
+          <a href="{{ url_for('hr_employees') }}">HR Qualifications</a>
+          {% endif %}
+          <a href="{{ url_for('clients') }}">Clients</a>
+          <a href="{{ url_for('clock') }}">Clock In / Out</a>
+          <a href="{{ url_for('employee_portal') }}">My Portal</a>
+          <a href="{{ url_for('conversations_list') }}">Conversations</a>
+          <a href="{{ url_for('projects_list') }}">Projects</a>
+        </div>
+      </div>
+      {% if 'hr.view_all_employees' in session.get('permissions', []) %}
+      <div class="nav-group">
+        <span class="nav-group-label">HR ▾</span>
+        <div class="nav-dropdown">
+          <a href="{{ url_for('hr_employees') }}">Employee Qualifications</a>
+          <a href="{{ url_for('hr_compliance') }}">⚠ Compliance Dashboard</a>
+          <a href="{{ url_for('hr_positions') }}">Job Positions</a>
+          <a href="{{ url_for('hr_qualifications') }}">Qualification Catalog</a>
+        </div>
+      </div>
+      {% endif %}
+      {% if 'ops.view_dispatch' in session.get('permissions', []) or 'ops.view_fleet' in session.get('permissions', []) %}
+      <div class="nav-group">
+        <span class="nav-group-label">Operations ▾</span>
+        <div class="nav-dropdown">
+          {% if 'business.view_vendors' in session.get('permissions', []) %}
+          <a href="{{ url_for('vendors_list') }}">Vendors</a>
+          {% endif %}
+          {% if 'ops.view_dispatch' in session.get('permissions', []) %}
+          <a href="{{ url_for('dispatch_dashboard') }}">Dispatch</a>
+          <a href="{{ url_for('hvo_equipment_list') }}">Equipment Inventory</a>
+          <a href="{{ url_for('certifications_list') }}">Certifications</a>
+          <a href="{{ url_for('drone_bays') }}">Drone Bays</a>
+          {% endif %}
+        </div>
+      </div>
+      {% endif %}
+      {% if 'admin.manage_equipment' in session.get('permissions', []) %}
+      <div class="nav-group">
+        <span class="nav-group-label">Admin ▾</span>
+        <div class="nav-dropdown">
+          {% if 'admin.manage_equipment' in session.get('permissions', []) %}
+          <a href="{{ url_for('admin_equipment') }}">Manage Equipment</a>
+          {% endif %}
+          {% if 'admin.manage_vendors' in session.get('permissions', []) %}
+          <a href="{{ url_for('admin_vendors') }}">Manage Vendors</a>
+          {% endif %}
+          {% if 'admin.manage_certifications' in session.get('permissions', []) %}
+          <a href="{{ url_for('admin_certifications') }}">Manage Certifications</a>
+          {% endif %}
+          {% if 'admin.manage_equipment' in session.get('permissions', []) %}
+          <a href="{{ url_for('admin_drone_bays') }}">Manage Drone Bays</a>
+          {% endif %}
+          <a href="{{ url_for('admin_system_status') }}">System Status</a>
+          <a href="{{ url_for('admin_setup_center') }}">Setup Center</a>
+          <a href="{{ url_for('admin_bootstrap_users') }}">Bootstrap Users</a>
+          <a href="{{ url_for('admin_route_checklist') }}">Route Checklist</a>
+          <a href="{{ url_for('admin_import_local_assets') }}">Import Local Assets</a>
+          <a href="{{ url_for('admin_import_local_assets_history') }}">Import Asset History</a>
+        </div>
+      </div>
+      {% endif %}
+    </nav>
+    <div class="topbar-user">
+      <a href="{{ url_for('messages_inbox') }}" title="Messages">📨</a> &nbsp;
+      {{ session.get('display_name') }} &nbsp;|&nbsp; <a href="{{ url_for('logout') }}">Sign out</a>
+    </div>
+  </header>
+  <main class="content">
+{% else %}
+<main class="login-shell">
+{% endif %}
+{% with messages = get_flashed_messages(with_categories=true) %}
+  {% for category, message in messages %}<div class="flash {{ category }}">{{ message }}</div>{% endfor %}
+{% endwith %}
+{% block content %}{% endblock %}
+</main>
+{% if session.get('user_id') %}</div>{% endif %}
+</body>
+</html>

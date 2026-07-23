@@ -1,0 +1,13 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="login-card">
+  <div class="atlas-mark">ATLAS</div>
+  <h1>HVO-EIMS</h1>
+  <p>Operations portal access</p>
+  <form method="post">
+    <label>Username<input name="username" required autofocus></label>
+    <label>Password<input type="password" name="password" required></label>
+    <button type="submit">Enter Command Deck</button>
+  </form>
+</div>
+{% endblock %}

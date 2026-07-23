@@ -1,0 +1,112 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="content">
+  <div class="page-header">
+    <h1>Employees</h1>
+    <p class="subtitle">Workforce roster — full time, part time, contract, and volunteer</p>
+  </div>
+
+  <div class="filter-section">
+    <input type="text" id="searchInput" placeholder="Search employees..." class="search-box">
+  </div>
+
+  {% if employees %}
+  <table class="data-table">
+    <thead>
+      <tr>
+        <th>Name</th>
+        <th>Employee #</th>
+        <th>Title / Department</th>
+        <th>Category</th>
+        <th>Status</th>
+        <th>Veteran</th>
+        <th>Hire Date</th>
+        <th>Contact</th>
+        <th></th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for e in employees %}
+      <tr>
+        <td>
+          <strong><a href="/employees/{{ e.employee_id }}">{{ e.first_name }} {{ e.last_name }}</a></strong>
+        </td>
+        <td><span class="mono">{{ e.employee_number or '—' }}</span></td>
+        <td>
+          {{ e.job_title or '—' }}
+          {% if e.department %}<br><small>{{ e.department }}</small>{% endif %}
+        </td>
+        <td>
+          {% if e.employment_category == 'full_time' %}
+            <span class="cat-badge cat-fulltime">Full Time</span>
+          {% elif e.employment_category == 'part_time' %}
+            <span class="cat-badge cat-parttime">Part Time</span>
+          {% elif e.employment_category == 'contract' %}
+            <span class="cat-badge cat-contract">Contract</span>
+          {% elif e.employment_category == 'volunteer' %}
+            <span class="cat-badge cat-volunteer">Volunteer</span>
+          {% else %}
+            <span class="cat-badge cat-unknown">—</span>
+          {% endif %}
+        </td>
+        <td>
+          <span class="status-dot status-{{ (e.employment_status or 'active')|lower }}">{{ e.employment_status|title }}</span>
+        </td>
+        <td>
+          {% if e.is_veteran %}
+            <span class="vet-badge">⭐ Veteran</span>
+            {% if e.veteran_branch %}<br><small>{{ e.veteran_branch }}</small>{% endif %}
+          {% else %}
+            <span class="muted">—</span>
+          {% endif %}
+        </td>
+        <td>{{ e.hire_date or '—' }}</td>
+        <td>
+          {% if e.phone %}<a href="tel:{{ e.phone }}">{{ e.phone }}</a>{% endif %}
+          {% if e.email %}<br><a href="mailto:{{ e.email }}">{{ e.email }}</a>{% endif %}
+          {% if not e.phone and not e.email %}—{% endif %}
+        </td>
+        <td><a href="/employees/{{ e.employee_id }}" class="btn-small">View</a></td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <div class="empty-state"><p>No employees found.</p></div>
+  {% endif %}
+</div>
+
+<style>
+.filter-section { margin-bottom:20px; }
+.search-box { width:100%; max-width:400px; padding:8px 12px; border:1px solid #2d3b4b; background:#17202b; color:#e8edf3; border-radius:4px; }
+.data-table a { color:#e8edf3; text-decoration:none; }
+.data-table a:hover { color:#f0a23a; }
+.mono { font-family:monospace; font-size:12px; color:#91a0b3; }
+small { color:#91a0b3; font-size:11px; }
+
+.cat-badge { padding:3px 8px; border-radius:12px; font-size:11px; font-weight:bold; }
+.cat-fulltime  { background:#0a2e1a; color:#3ecf8e; }
+.cat-parttime  { background:#0a2040; color:#00bfff; }
+.cat-contract  { background:#2a1e00; color:#ff9800; }
+.cat-volunteer { background:#1a0a2e; color:#ce93d8; }
+.cat-unknown   { background:#2d3b4b; color:#91a0b3; }
+
+.status-dot { padding:3px 8px; border-radius:12px; font-size:11px; font-weight:bold; }
+.status-active     { background:#0a2e1a; color:#3ecf8e; }
+.status-leave      { background:#2a1e00; color:#ff9800; }
+.status-inactive   { background:#2d3b4b; color:#91a0b3; }
+.status-terminated { background:#3a0f00; color:#f36f6f; }
+
+.vet-badge { background:#1a1a3a; color:#9fa8da; padding:3px 8px; border-radius:12px; font-size:11px; font-weight:bold; }
+.muted { color:#91a0b3; }
+</style>
+
+<script>
+document.getElementById('searchInput').addEventListener('keyup', function(e) {
+  const q = e.target.value.toLowerCase();
+  document.querySelectorAll('.data-table tbody tr').forEach(r => {
+    r.style.display = r.textContent.toLowerCase().includes(q) ? '' : 'none';
+  });
+});
+</script>
+{% endblock %}

@@ -1,0 +1,43 @@
+{% extends 'base.html' %}
+{% block content %}
+<header class="page-head">
+  <div>
+    <p class="eyebrow">ADMIN</p>
+    <h1>Import Local Assets</h1>
+    <p>Import documents and images from this project into website locations.</p>
+  </div>
+</header>
+
+<section class="panel">
+  <h2>Detected Assets</h2>
+  <p>Documents found: {{ docs_found }}</p>
+  <p>Images found: {{ images_found }}</p>
+  <p><a href="{{ url_for('admin_import_local_assets_history') }}">View Import History</a></p>
+  <form method="post">
+    <label><input type="checkbox" name="dedupe" checked> Skip files already imported</label>
+    <button type="submit">Import Documents and Images</button>
+  </form>
+</section>
+
+{% if result %}
+<section class="panel">
+  <h2>Import Result</h2>
+  <p>Documents copied: {{ result.documents_copied }}</p>
+  <p>Images copied: {{ result.images_copied }}</p>
+  <p>Documents skipped: {{ result.documents_skipped or 0 }}</p>
+  <p>Images skipped: {{ result.images_skipped or 0 }}</p>
+  <p>Documents registered in DB: {{ result.documents_registered_in_db }}</p>
+  <p>Documents skipped by DB dedupe: {{ result.documents_skipped_db_dedupe or 0 }}</p>
+  <p>Dedupe enabled: {{ result.dedupe_enabled }}</p>
+  <p>Manifest: {{ result.manifest_path }}</p>
+  {% if result.errors %}
+  <h3>Errors</h3>
+  <ul>
+    {% for err in result.errors %}
+    <li>{{ err }}</li>
+    {% endfor %}
+  </ul>
+  {% endif %}
+</section>
+{% endif %}
+{% endblock %}

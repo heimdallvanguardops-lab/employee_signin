@@ -1,0 +1,44 @@
+{% extends 'base.html' %}
+{% block content %}
+<header class="page-head">
+  <div>
+    <p class="eyebrow">ADMIN</p>
+    <h1>Route Checklist</h1>
+    <p>{{ ready_count }} of {{ checklist|length }} routes are ready for click testing.</p>
+  </div>
+</header>
+
+<section class="panel">
+  <h2>Click Test Matrix</h2>
+  <table>
+    <thead>
+      <tr>
+        <th>Feature</th>
+        <th>Endpoint</th>
+        <th>URL</th>
+        <th>Route</th>
+        <th>Table Check</th>
+        <th>Ready</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for item in checklist %}
+      <tr>
+        <td>{{ item.label }}</td>
+        <td>{{ item.endpoint }}</td>
+        <td>{% if item.url %}<a href="{{ item.url }}">Open</a>{% else %}-{% endif %}</td>
+        <td>{% if item.route_ok %}OK{% else %}Missing{% endif %}</td>
+        <td>
+          {% if item.required_table %}
+            {{ item.required_table }}: {% if item.table_ok %}OK{% else %}Missing{% endif %}
+          {% else %}
+            -
+          {% endif %}
+        </td>
+        <td>{% if item.ready %}Ready{% else %}Fix Needed{% endif %}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</section>
+{% endblock %}

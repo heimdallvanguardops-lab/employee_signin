@@ -1,0 +1,35 @@
+{% extends 'base.html' %}
+{% block content %}
+<header class="page-head">
+  <div>
+    <p class="eyebrow">ADMIN</p>
+    <h1>Asset Import Manifest Detail</h1>
+    <p>{{ manifest.manifest_file }}</p>
+  </div>
+</header>
+
+<section class="panel">
+  <p><a href="{{ url_for('admin_import_local_assets_history') }}">Back to Import History</a></p>
+  <p>Imported At: {{ manifest.imported_at }}</p>
+  <p>Documents Found: {{ manifest.documents_found or 0 }}</p>
+  <p>Images Found: {{ manifest.images_found or 0 }}</p>
+  <p>Documents Copied: {{ manifest.documents_copied or 0 }}</p>
+  <p>Images Copied: {{ manifest.images_copied or 0 }}</p>
+  <p>Documents Skipped: {{ manifest.documents_skipped or 0 }}</p>
+  <p>Images Skipped: {{ manifest.images_skipped or 0 }}</p>
+  <p>DB Registered: {{ manifest.documents_registered_in_db or 0 }}</p>
+  <p>DB Dedupe Skipped: {{ manifest.documents_skipped_db_dedupe or 0 }}</p>
+  <p>Dedupe Enabled: {{ manifest.dedupe_enabled }}</p>
+
+  {% if manifest.errors %}
+  <h2>Errors</h2>
+  <ul>
+    {% for error in manifest.errors %}
+    <li>{{ error }}</li>
+    {% endfor %}
+  </ul>
+  {% else %}
+  <p>No errors in this import run.</p>
+  {% endif %}
+</section>
+{% endblock %}

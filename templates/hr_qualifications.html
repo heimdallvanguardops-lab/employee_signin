@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="content">
+  <div class="page-header">
+    <h1>Qualification Catalog</h1>
+    <p class="subtitle">All licenses, certifications, and credentials tracked in the system</p>
+  </div>
+
+  {% if qualifications %}
+  <table class="data-table">
+    <thead>
+      <tr><th>Qualification</th><th>Code</th><th>Type</th><th>Description</th></tr>
+    </thead>
+    <tbody>
+      {% for q in qualifications %}
+      <tr>
+        <td><strong>{{ q.qualification_name }}</strong></td>
+        <td><code>{{ q.qualification_code }}</code></td>
+        <td><span class="type-tag type-{{ q.qualification_type|lower }}">{{ q.qualification_type }}</span></td>
+        <td>{{ q.description or '—' }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <div class="empty-state"><p>No qualifications in catalog.</p></div>
+  {% endif %}
+</div>
+<style>
+code { background: #17202b; color: #f0a23a; padding: 2px 6px; border-radius: 3px; font-size: 12px; }
+.type-tag { padding: 3px 8px; border-radius: 4px; font-size: 11px; font-weight: bold; }
+.type-license { background: #0a2040; color: #00bfff; }
+.type-certification { background: #0a2e1a; color: #3ecf8e; }
+.type-training { background: #2a1e00; color: #ff9800; }
+</style>
+{% endblock %}

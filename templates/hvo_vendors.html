@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="content">
+  <div class="page-header">
+    <h1>Vendors</h1>
+    <p class="subtitle">Suppliers, service providers, and partners</p>
+  </div>
+
+  <div class="sample-banner">⚠ SAMPLE DATA — Records marked [SAMPLE] are for testing only. Do not use for production operations.</div>
+
+  <div class="filter-section">
+    <input type="text" id="searchInput" placeholder="Search vendors..." class="search-box">
+  </div>
+
+  {% if vendors %}
+  <table class="data-table">
+    <thead>
+      <tr><th>Company</th><th>Services</th><th>Address</th><th>Contact</th><th>Phone</th><th>Website</th><th>Status</th><th></th></tr>
+    </thead>
+    <tbody>
+      {% for v in vendors %}
+      <tr>
+        <td>
+          <strong>{{ v.display_name }}</strong>
+          {% if v.vendor_code %}<br><small class="code-tag">{{ v.vendor_code }}</small>{% endif %}
+        </td>
+        <td><small>{% if v.service_categories %}{{ v.service_categories | join(', ') }}{% else %}—{% endif %}</small></td>
+        <td>
+          {% if v.address_line1 %}{{ v.address_line1 }}<br>{% endif %}
+          {% if v.city %}{{ v.city }}, {{ v.state_province }} {{ v.postal_code or '' }}{% else %}—{% endif %}
+        </td>
+        <td>
+          {% if v.contact_name %}
+            <strong>{{ v.contact_name }}</strong>
+            {% if v.contact_title %}<br><small>{{ v.contact_title }}</small>{% endif %}
+          {% else %}—{% endif %}
+        </td>
+        <td>{% if v.phone %}<a href="tel:{{ v.phone }}">{{ v.phone }}</a>{% else %}—{% endif %}</td>
+        <td>{% if v.website %}<a href="{{ v.website }}" target="_blank" rel="noopener" class="ext-link">Visit ↗</a>{% else %}—{% endif %}</td>
+        <td><span class="status-dot status-{{ (v.status or 'active')|lower }}">{{ v.status or 'Active' }}</span></td>
+        <td><a href="/hvo-vendors/{{ v.vendor_id }}" class="btn-small">Details</a></td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <div class="empty-state"><p>No vendors found.</p></div>
+  {% endif %}
+</div>
+
+<style>
+.filter-section { margin-bottom:20px; }
+.search-box { width:100%; max-width:400px; padding:8px 12px; border:1px solid #2d3b4b; background:#17202b; color:#e8edf3; border-radius:4px; }
+.code-tag { background:#17202b; color:#f0a23a; padding:1px 5px; border-radius:3px; font-family:monospace; }
+.ext-link { color:#0066cc; text-decoration:none; }
+.ext-link:hover { text-decoration:underline; }
+.status-dot { padding:3px 8px; border-radius:12px; font-size:11px; font-weight:bold; }
+.status-active { background:#0a2e1a; color:#3ecf8e; }
+.status-inactive { background:#2d3b4b; color:#91a0b3; }
+small { color:#91a0b3; font-size:11px; }
+</style>
+
+<script>
+document.getElementById('searchInput').addEventListener('keyup', function(e) {
+  const q = e.target.value.toLowerCase();
+  document.querySelectorAll('.data-table tbody tr').forEach(r => {
+    r.style.display = r.textContent.toLowerCase().includes(q) ? '' : 'none';
+  });
+});
+</script>
+{% endblock %}

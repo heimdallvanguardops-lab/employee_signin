@@ -1,0 +1,6 @@
+{% extends 'base.html' %}
+{% block content %}
+<header class="page-head"><div><p class="eyebrow">WORKFORCE</p><h1>Time Clock</h1><p>Record your current work status</p></div></header>
+<section class="clock-actions"><form method="post"><button name="action" value="clock_in" class="clock-in">Clock In</button><button name="action" value="clock_out" class="clock-out">Clock Out</button></form></section>
+<section class="panel"><h2>Recent activity</h2>{% if events %}<table><thead><tr><th>Action</th><th>Time</th><th>Source</th></tr></thead><tbody>{% for e in events %}<tr><td>{{ e.event_type }}</td><td>{{ e.event_time }}</td><td>{{ e.source }}</td></tr>{% endfor %}</tbody></table>{% else %}<p>No clock events yet.</p>{% endif %}</section>
+{% endblock %}

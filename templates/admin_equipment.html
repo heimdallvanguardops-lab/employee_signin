@@ -1,0 +1,115 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="content">
+    <div class="page-header">
+        <h1>Admin: Manage Equipment</h1>
+        <p class="subtitle">Configure inventory, drones, vehicles, and assets</p>
+    </div>
+
+    <div class="admin-section">
+        <button class="btn-primary" onclick="showAddForm()">+ Add Equipment</button>
+
+        {% if equipment %}
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>Equipment</th>
+                    <th>Type</th>
+                    <th>Model</th>
+                    <th>Serial</th>
+                    <th>Status</th>
+                    <th>Purchase Date</th>
+                    <th>Cost</th>
+                    <th>Vendor</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for item in equipment %}
+                <tr>
+                    <td><strong>{{ item.equipment_name }}</strong></td>
+                    <td>{{ item.type_name }}</td>
+                    <td>{{ item.model_number or '—' }}</td>
+                    <td>{{ item.serial_number or '—' }}</td>
+                    <td><span class="status-badge status-{{ item.status|lower }}">{{ item.status }}</span></td>
+                    <td>{{ item.purchase_date or '—' }}</td>
+                    <td>${{ "%.2f"|format(item.purchase_cost or 0) }}</td>
+                    <td>{{ item.vendor_name or '—' }}</td>
+                    <td>
+                        <a href="/equipment/{{ item.equipment_id }}" class="btn-small">View</a>
+                        <button class="btn-small" onclick="editEquipment({{ item.equipment_id }})">Edit</button>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        {% else %}
+        <p class="empty-state">No equipment configured.</p>
+        {% endif %}
+    </div>
+</div>
+
+<style>
+.admin-section {
+    background: #1e1e1e;
+    padding: 20px;
+    border-radius: 8px;
+    border: 1px solid #333;
+}
+
+.status-badge {
+    padding: 4px 8px;
+    border-radius: 3px;
+    font-size: 12px;
+    font-weight: bold;
+}
+
+.status-operational {
+    background: #4caf50;
+    color: white;
+}
+
+.status-maintenance {
+    background: #ff9800;
+    color: white;
+}
+
+.status-retired {
+    background: #666;
+    color: #ccc;
+}
+
+.status-damaged {
+    background: #f44336;
+    color: white;
+}
+
+.btn-small {
+    background: #0066cc;
+    color: white;
+    border: none;
+    padding: 4px 8px;
+    border-radius: 3px;
+    cursor: pointer;
+    font-size: 12px;
+    text-decoration: none;
+    display: inline-block;
+    margin: 0 2px;
+}
+
+.btn-small:hover {
+    background: #0052a3;
+}
+</style>
+
+<script>
+function showAddForm() {
+    alert('Add equipment form - coming soon');
+}
+
+function editEquipment(equipmentId) {
+    alert('Edit equipment ' + equipmentId);
+}
+</script>
+{% endblock %}

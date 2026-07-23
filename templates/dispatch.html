@@ -1,0 +1,232 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="content">
+    <div class="page-header">
+        <h1>Dispatch Operations</h1>
+        <p class="subtitle">Real-time equipment availability and bay status</p>
+    </div>
+
+    <div class="dispatch-grid">
+        <div class="dispatch-section">
+            <h3>Available Drones</h3>
+            {% if drones %}
+            <table class="dispatch-table">
+                <thead>
+                    <tr>
+                        <th>Drone</th>
+                        <th>Type</th>
+                        <th>Bay Location</th>
+                        <th>Status</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for drone in drones %}
+                    <tr>
+                        <td>
+                            <strong>{{ drone.equipment_name }}</strong><br>
+                            <small>{{ drone.model_number or '—' }}</small>
+                        </td>
+                        <td>{{ drone.type_name }}</td>
+                        <td>{{ drone.bay_name or 'Unassigned' }}</td>
+                        <td><span class="status-ready">{{ drone.status }}</span></td>
+                        <td>
+                            <button class="btn-dispatch">Dispatch</button>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+            {% else %}
+            <p class="empty">No drones available for dispatch.</p>
+            {% endif %}
+        </div>
+
+        <div class="dispatch-section">
+            <h3>Bay Status Summary</h3>
+            {% if bay_status %}
+            <div class="bay-summary">
+                {% for bay in bay_status %}
+                <div class="bay-status-card">
+                    <h4>{{ bay.bay_name }}</h4>
+                    <div class="status-metric">
+                        <span class="label">Assigned:</span>
+                        <span class="value">{{ bay.assigned or 0 }}</span>
+                    </div>
+                    <div class="status-metric">
+                        <span class="label">Light Capacity:</span>
+                        <span class="value">{{ bay.capacity_light_drones or '—' }}</span>
+                    </div>
+                    <div class="status-metric">
+                        <span class="label">Ag Capacity:</span>
+                        <span class="value">{{ bay.capacity_agricultural_drones or '—' }}</span>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+            {% else %}
+            <p class="empty">No bay information available.</p>
+            {% endif %}
+        </div>
+    </div>
+
+    <div class="info-panel">
+        <h3>Dispatch Quick Reference</h3>
+        <ul class="reference-list">
+            <li>✓ Check drone status before dispatch</li>
+            <li>✓ Verify pilot certifications (Part 107, etc.)</li>
+            <li>✓ Confirm weather conditions are suitable</li>
+            <li>✓ Assign from appropriate bay (light vs. agricultural)</li>
+            <li>✓ Update drone status to "in-use" when dispatched</li>
+            <li>✓ Return drone to bay when completed</li>
+        </ul>
+    </div>
+</div>
+
+<style>
+.dispatch-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+    margin-bottom: 30px;
+}
+
+@media (max-width: 1200px) {
+    .dispatch-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+.dispatch-section {
+    background: #1e1e1e;
+    padding: 20px;
+    border-radius: 8px;
+    border: 1px solid #333;
+}
+
+.dispatch-section h3 {
+    margin-top: 0;
+    color: #fff;
+    border-bottom: 2px solid #0066cc;
+    padding-bottom: 10px;
+}
+
+.dispatch-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 14px;
+}
+
+.dispatch-table thead {
+    background: #0066cc;
+    color: white;
+}
+
+.dispatch-table th {
+    padding: 10px;
+    text-align: left;
+    font-weight: bold;
+}
+
+.dispatch-table td {
+    padding: 10px;
+    border-bottom: 1px solid #333;
+}
+
+.dispatch-table tr:hover {
+    background: #252525;
+}
+
+.status-ready {
+    background: #4caf50;
+    color: white;
+    padding: 4px 8px;
+    border-radius: 3px;
+    font-size: 12px;
+}
+
+.btn-dispatch {
+    background: #ff9800;
+    color: white;
+    border: none;
+    padding: 6px 12px;
+    border-radius: 4px;
+    cursor: pointer;
+    font-weight: bold;
+}
+
+.btn-dispatch:hover {
+    background: #e68900;
+}
+
+.bay-summary {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 10px;
+}
+
+.bay-status-card {
+    background: #252525;
+    padding: 12px;
+    border-radius: 4px;
+    border-left: 4px solid #0066cc;
+}
+
+.bay-status-card h4 {
+    margin: 0 0 10px 0;
+    color: #fff;
+}
+
+.status-metric {
+    display: flex;
+    justify-content: space-between;
+    padding: 4px 0;
+    font-size: 13px;
+}
+
+.status-metric .label {
+    color: #888;
+}
+
+.status-metric .value {
+    color: #00bfff;
+    font-weight: bold;
+}
+
+.empty {
+    color: #666;
+    padding: 20px;
+    text-align: center;
+}
+
+.info-panel {
+    background: #1e1e1e;
+    padding: 20px;
+    border-radius: 8px;
+    border: 1px solid #333;
+    border-left: 4px solid #0066cc;
+}
+
+.info-panel h3 {
+    margin-top: 0;
+    color: #fff;
+}
+
+.reference-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+}
+
+.reference-list li {
+    padding: 8px 0;
+    color: #aaa;
+    border-bottom: 1px solid #333;
+}
+
+.reference-list li:last-child {
+    border-bottom: none;
+}
+</style>
+{% endblock %}

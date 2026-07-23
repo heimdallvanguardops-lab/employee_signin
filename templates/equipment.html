@@ -1,0 +1,183 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="content">
+  <div class="page-header">
+    <h1>Equipment Inventory</h1>
+    <p class="subtitle">All drones, vehicles, radios, and operational assets</p>
+  </div>
+
+  <div class="sample-banner">⚠ SAMPLE DATA — Records marked [SAMPLE] are for testing only. Do not use for production operations.</div>
+
+  <div class="filter-section">
+    <input type="text" id="searchInput" placeholder="Search equipment..." class="search-box">
+    <a href="/admin/equipment" class="btn-primary">+ Add Equipment</a>
+  </div>
+
+  {% if equipment %}
+  <table class="data-table">
+    <thead>
+      <tr>
+        <th>Equipment</th>
+        <th>Type</th>
+        <th>Model / Serial</th>
+        <th>Vendor</th>
+        <th>Assigned To</th>
+        <th>Status</th>
+        <th>Purchase Date</th>
+        <th>Cost</th>
+        <th></th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for item in equipment %}
+      <tr>
+        <td><a href="/equipment/{{ item.equipment_id }}" class="equip-name">{{ item.equipment_name }}</a></td>
+        <td><span class="type-tag">{{ item.type_name }}</span></td>
+        <td>
+          {% if item.model_number %}<div class="mono">{{ item.model_number }}</div>{% endif %}
+          {% if item.serial_number %}<div class="mono muted">SN: {{ item.serial_number }}</div>{% endif %}
+          {% if not item.model_number and not item.serial_number %}—{% endif %}
+        </td>
+        <td>
+          {% if item.vendor_id %}
+            <a href="/vendors/{{ item.vendor_id }}">{{ item.vendor_name }}</a>
+          {% else %}
+            <span class="muted">—</span>
+          {% endif %}
+        </td>
+        <td>
+          {% if item.bay_name %}
+            <span class="assign-tag bay">{{ item.bay_name }}</span>
+          {% elif item.vehicle_name %}
+            <span class="assign-tag vehicle">{{ item.vehicle_name }}</span>
+          {% elif item.current_location %}
+            <span class="assign-tag">{{ item.current_location }}</span>
+          {% else %}
+            <span class="muted">Unassigned</span>
+          {% endif %}
+        </td>
+        <td><span class="status-badge status-{{ (item.status or 'unknown')|lower }}">{{ item.status or '—' }}</span></td>
+        <td>{{ item.purchase_date or '—' }}</td>
+        <td>{% if item.purchase_cost %}${{ "{:,.0f}".format(item.purchase_cost) }}{% else %}—{% endif %}</td>
+        <td><a href="/equipment/{{ item.equipment_id }}" class="btn-small">Details</a></td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <div class="empty-state">
+    <p>No equipment found.</p>
+    <a href="/admin/equipment" class="btn-primary">Add Equipment</a>
+  </div>
+  {% endif %}
+</div>
+
+<style>
+.filter-section { display:flex; gap:10px; margin-bottom:20px; }
+.search-box { flex:1; padding:8px 12px; border:1px solid #2d3b4b; background:#17202b; color:#e8edf3; border-radius:4px; }
+.equip-name { color:#e8edf3; text-decoration:none; font-weight:bold; }
+.equip-name:hover { color:#f0a23a; }
+.type-tag { background:#17202b; color:#91a0b3; padding:3px 8px; border-radius:3px; font-size:11px; }
+.mono { font-family:monospace; font-size:12px; color:#e8edf3; }
+.muted { color:#91a0b3; font-size:12px; }
+.assign-tag { padding:3px 8px; border-radius:3px; font-size:12px; background:#17202b; color:#00bfff; }
+.assign-tag.bay { background:#0a2040; color:#00bfff; }
+.assign-tag.vehicle { background:#0a2e1a; color:#3ecf8e; }
+.status-badge { padding:3px 8px; border-radius:3px; font-size:11px; font-weight:bold; }
+.status-operational { background:#0a2e1a; color:#3ecf8e; }
+.status-maintenance { background:#2a1e00; color:#ff9800; }
+.status-retired, .status-unknown { background:#2d3b4b; color:#91a0b3; }
+.status-damaged { background:#3a0f00; color:#f36f6f; }
+.data-table a { color:#0066cc; text-decoration:none; }
+.data-table a:hover { text-decoration:underline; }
+</style>
+
+<script>
+document.getElementById('searchInput').addEventListener('keyup', function(e) {
+  const q = e.target.value.toLowerCase();
+  document.querySelectorAll('.data-table tbody tr').forEach(r => {
+    r.style.display = r.textContent.toLowerCase().includes(q) ? '' : 'none';
+  });
+});
+</script>
+
+    {% if equipment %}
+    <table class="data-table">
+        <thead>
+            <tr>
+                <th>Equipment</th>
+                <th>Type</th>
+                <th>Model</th>
+                <th>Serial</th>
+                <th>Status</th>
+                <th>Manufacturer</th>
+                <th>Purchase Date</th>
+                <th>Action</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for item in equipment %}
+            <tr>
+                <td><strong>{{ item.equipment_name }}</strong></td>
+                <td>{{ item.type_name }}</td>
+                <td>{{ item.model_number or '—' }}</td>
+                <td>{{ item.serial_number or '—' }}</td>
+                <td>
+                    <span class="status-badge status-{{ item.status|lower }}">{{ item.status or '—' }}</span>
+                </td>
+                <td>{{ item.manufacturer or '—' }}</td>
+                <td>{{ item.purchase_date or '—' }}</td>
+                <td>
+                    <a href="/equipment/{{ item.equipment_id }}" class="btn-small">View</a>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+    <div class="empty-state">
+        <p>No equipment found.</p>
+        <a href="/admin/equipment" class="btn-primary">Add Equipment</a>
+    </div>
+    {% endif %}
+</div>
+
+<style>
+.status-badge {
+    padding: 4px 8px;
+    border-radius: 3px;
+    font-size: 12px;
+    font-weight: bold;
+}
+
+.status-operational {
+    background: #4caf50;
+    color: white;
+}
+
+.status-maintenance {
+    background: #ff9800;
+    color: white;
+}
+
+.status-retired {
+    background: #666;
+    color: #ccc;
+}
+
+.status-damaged {
+    background: #f44336;
+    color: white;
+}
+</style>
+
+<script>
+document.getElementById('searchInput').addEventListener('keyup', function(e) {
+    const searchTerm = e.target.value.toLowerCase();
+    document.querySelectorAll('.data-table tbody tr').forEach(row => {
+        const text = row.textContent.toLowerCase();
+        row.style.display = text.includes(searchTerm) ? '' : 'none';
+    });
+});
+</script>
+{% endblock %}

@@ -1,0 +1,159 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="row mb-4">
+        <div class="col-md-8">
+            <h1>{{ equipment.equipment_name }}</h1>
+            <p class="text-muted">Equipment ID: {{ equipment.equipment_id }}</p>
+        </div>
+        <div class="col-md-4 text-end">
+            <a href="{{ url_for('hvo_equipment_list') }}" class="btn btn-outline-secondary">Back to Inventory</a>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-md-6">
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h5 class="card-title mb-0">Equipment Details</h5>
+                </div>
+                <div class="card-body">
+                    <table class="table table-sm">
+                        <tr>
+                            <td class="fw-bold">Type:</td>
+                            <td><span class="badge bg-info">{{ equipment.equipment_type }}</span></td>
+                        </tr>
+                        <tr>
+                            <td class="fw-bold">Serial Number:</td>
+                            <td><code>{{ equipment.serial_number or 'N/A' }}</code></td>
+                        </tr>
+                        <tr>
+                            <td class="fw-bold">Status:</td>
+                            <td>
+                                {% if equipment.status == 'Available' %}
+                                    <span class="badge bg-success">Available</span>
+                                {% elif equipment.status == 'Assigned' %}
+                                    <span class="badge bg-warning">Assigned</span>
+                                {% else %}
+                                    <span class="badge bg-secondary">{{ equipment.status }}</span>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        <tr>
+                            <td class="fw-bold">Location:</td>
+                            <td>{{ equipment.location or 'Not assigned' }}</td>
+                        </tr>
+                        <tr>
+                            <td class="fw-bold">Purchase Date:</td>
+                            <td>{{ equipment.purchase_date or 'N/A' }}</td>
+                        </tr>
+                        <tr>
+                            <td class="fw-bold">Purchase Cost:</td>
+                            <td>${{ "%.2f"|format(equipment.purchase_cost or 0) }}</td>
+                        </tr>
+                        <tr>
+                            <td class="fw-bold">Maintenance:</td>
+                            <td>{{ equipment.maintenance_schedule or 'Not scheduled' }}</td>
+                        </tr>
+                        <tr>
+                            <td class="fw-bold">Last Maintained:</td>
+                            <td>{{ equipment.last_maintenance_date or 'Never' }}</td>
+                        </tr>
+                    </table>
+                </div>
+            </div>
+
+            {% if equipment.description %}
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="card-title mb-0">Description</h5>
+                </div>
+                <div class="card-body">
+                    <p>{{ equipment.description }}</p>
+                </div>
+            </div>
+            {% endif %}
+        </div>
+
+        <div class="col-md-6">
+            <div class="card mb-4">
+                <div class="card-header">
+                    <div class="row">
+                        <div class="col-md-8">
+                            <h5 class="card-title mb-0">Current Assignment</h5>
+                        </div>
+                        <div class="col-md-4 text-end">
+                            {% if 'admin.manage_equipment' in session.get('permissions', []) %}
+                                <a href="{{ url_for('hvo_assign_equipment', equipment_id=equipment.equipment_id) }}" class="btn btn-sm btn-primary">Assign</a>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+                <div class="card-body">
+                    {% if current_assignment %}
+                        <p class="mb-2">
+                            <strong>Assigned to:</strong><br>
+                            {{ current_assignment.first_name }} {{ current_assignment.last_name }}
+                        </p>
+                        <p class="mb-2">
+                            <strong>Assigned Date:</strong><br>
+                            {{ current_assignment.assigned_date }}
+                        </p>
+                        {% if current_assignment.notes %}
+                        <p class="mb-2">
+                            <strong>Notes:</strong><br>
+                            {{ current_assignment.notes }}
+                        </p>
+                        {% endif %}
+                        {% if 'admin.manage_equipment' in session.get('permissions', []) %}
+                        <form method="POST" action="{{ url_for('hvo_return_equipment', equipment_id=equipment.equipment_id) }}" class="mt-3">
+                            <button type="submit" class="btn btn-sm btn-warning">Mark as Returned</button>
+                        </form>
+                        {% endif %}
+                    {% else %}
+                        <p class="text-muted">No active assignment</p>
+                    {% endif %}
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="card-title mb-0">Assignment History</h5>
+                </div>
+                <div class="card-body">
+                    {% if assignments %}
+                        <div class="list-group list-group-sm">
+                            {% for assignment in assignments %}
+                                <div class="list-group-item">
+                                    <div class="d-flex justify-content-between">
+                                        <strong>{{ assignment.first_name }} {{ assignment.last_name }}</strong>
+                                        <small class="text-muted">
+                                            {% if assignment.status == 'Assigned' %}
+                                                <span class="badge bg-warning">Active</span>
+                                            {% else %}
+                                                <span class="badge bg-secondary">Returned</span>
+                                            {% endif %}
+                                        </small>
+                                    </div>
+                                    <small class="text-muted">
+                                        Assigned: {{ assignment.assigned_date }}<br>
+                                        {% if assignment.return_date %}
+                                            Returned: {{ assignment.return_date }}
+                                        {% endif %}
+                                    </small>
+                                    {% if assignment.notes %}
+                                        <p class="mb-0 mt-1"><small>{{ assignment.notes }}</small></p>
+                                    {% endif %}
+                                </div>
+                            {% endfor %}
+                        </div>
+                    {% else %}
+                        <p class="text-muted">No assignment history</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

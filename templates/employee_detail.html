@@ -1,0 +1,196 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="content">
+  <div class="page-header">
+    <a href="/employees" class="back-link">← Employees</a>
+    <h1>{{ emp.first_name }} {% if emp.preferred_name %}({{ emp.preferred_name }}) {% endif %}{{ emp.last_name }}</h1>
+    <div class="header-badges">
+      {% if emp.employment_category == 'full_time' %}
+        <span class="cat-badge cat-fulltime">Full Time</span>
+      {% elif emp.employment_category == 'part_time' %}
+        <span class="cat-badge cat-parttime">Part Time</span>
+      {% elif emp.employment_category == 'contract' %}
+        <span class="cat-badge cat-contract">Contract</span>
+      {% elif emp.employment_category == 'volunteer' %}
+        <span class="cat-badge cat-volunteer">Volunteer</span>
+      {% endif %}
+      <span class="status-dot status-{{ (emp.employment_status or 'active')|lower }}">{{ emp.employment_status|title }}</span>
+      {% if emp.is_veteran %}<span class="vet-badge">⭐ Veteran{% if emp.veteran_branch %} — {{ emp.veteran_branch }}{% endif %}</span>{% endif %}
+    </div>
+  </div>
+
+  <div class="detail-grid">
+    <div class="detail-section">
+      <h3>Employee Info</h3>
+      <ul class="info-list">
+        <li><strong>Employee #</strong><span class="mono">{{ emp.employee_number or '—' }}</span></li>
+        <li><strong>Job Title</strong>{{ emp.job_title or '—' }}</li>
+        <li><strong>Department</strong>{{ emp.department or '—' }}</li>
+        <li><strong>Hire Date</strong>{{ emp.hire_date or '—' }}</li>
+        <li><strong>Employment Category</strong>{{ emp.employment_category|replace('_',' ')|title if emp.employment_category else '—' }}</li>
+        <li><strong>Employment Status</strong>{{ emp.employment_status|title if emp.employment_status else '—' }}</li>
+        <li><strong>Hourly Rate</strong>{% if emp.hourly_rate %}${{ "%.2f"|format(emp.hourly_rate) }}/hr{% else %}—{% endif %}</li>
+        <li><strong>Exempt</strong>{{ 'Yes' if emp.is_exempt else 'No' }}</li>
+      </ul>
+    </div>
+
+    <div class="detail-section">
+      <h3>Contact Info</h3>
+      <ul class="info-list">
+        <li><strong>Phone</strong>{% if emp.phone %}<a href="tel:{{ emp.phone }}">{{ emp.phone }}</a>{% else %}—{% endif %}</li>
+        <li><strong>Email</strong>{% if emp.email %}<a href="mailto:{{ emp.email }}">{{ emp.email }}</a>{% else %}—{% endif %}</li>
+        <li><strong>Date of Birth</strong>{{ emp.date_of_birth or '—' }}</li>
+      </ul>
+    </div>
+
+    {% if emp.is_veteran %}
+    <div class="detail-section veteran-section">
+      <h3>⭐ Veteran Status</h3>
+      <ul class="info-list">
+        <li><strong>Veteran</strong><span class="vet-yes">Yes</span></li>
+        <li><strong>Branch of Service</strong>{{ emp.veteran_branch or 'Not specified' }}</li>
+        <li><strong>Notes</strong>{{ emp.veteran_notes or '—' }}</li>
+      </ul>
+    </div>
+    {% endif %}
+  </div>
+
+  <!-- EDIT FORM -->
+  <div class="detail-section">
+    <div class="panel-head-inline">
+      <h3>Edit Employee</h3>
+      <button class="btn-small" onclick="toggleEdit()">✏ Edit</button>
+    </div>
+
+    <form id="editForm" action="/employees/{{ emp.employee_id }}/edit" method="POST" style="display:none" class="edit-form">
+      <div class="form-row">
+        <div class="form-group">
+          <label>Job Title</label>
+          <input type="text" name="job_title" value="{{ emp.job_title or '' }}">
+        </div>
+        <div class="form-group">
+          <label>Department</label>
+          <input type="text" name="department" value="{{ emp.department or '' }}">
+        </div>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label>Employment Category</label>
+          <select name="employment_category">
+            <option value="full_time"  {% if emp.employment_category == 'full_time'  %}selected{% endif %}>Full Time</option>
+            <option value="part_time"  {% if emp.employment_category == 'part_time'  %}selected{% endif %}>Part Time</option>
+            <option value="contract"   {% if emp.employment_category == 'contract'   %}selected{% endif %}>Contract Labor</option>
+            <option value="volunteer"  {% if emp.employment_category == 'volunteer'  %}selected{% endif %}>Volunteer</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Employment Status</label>
+          <select name="employment_status">
+            <option value="active"     {% if emp.employment_status == 'active'     %}selected{% endif %}>Active</option>
+            <option value="leave"      {% if emp.employment_status == 'leave'      %}selected{% endif %}>On Leave</option>
+            <option value="inactive"   {% if emp.employment_status == 'inactive'   %}selected{% endif %}>Inactive</option>
+            <option value="terminated" {% if emp.employment_status == 'terminated' %}selected{% endif %}>Terminated</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="form-row veteran-row">
+        <div class="form-group checkbox-group">
+          <label>
+            <input type="checkbox" name="is_veteran" {% if emp.is_veteran %}checked{% endif %}>
+            &nbsp;Veteran
+          </label>
+        </div>
+        <div class="form-group">
+          <label>Branch of Service</label>
+          <select name="veteran_branch">
+            <option value="">— Not applicable —</option>
+            <option {% if emp.veteran_branch == 'Army'        %}selected{% endif %}>Army</option>
+            <option {% if emp.veteran_branch == 'Navy'        %}selected{% endif %}>Navy</option>
+            <option {% if emp.veteran_branch == 'Air Force'   %}selected{% endif %}>Air Force</option>
+            <option {% if emp.veteran_branch == 'Marines'     %}selected{% endif %}>Marines</option>
+            <option {% if emp.veteran_branch == 'Coast Guard' %}selected{% endif %}>Coast Guard</option>
+            <option {% if emp.veteran_branch == 'Space Force' %}selected{% endif %}>Space Force</option>
+            <option {% if emp.veteran_branch == 'National Guard' %}selected{% endif %}>National Guard</option>
+            <option {% if emp.veteran_branch == 'Reserves'   %}selected{% endif %}>Reserves</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label>Veteran Notes</label>
+        <input type="text" name="veteran_notes" value="{{ emp.veteran_notes or '' }}" placeholder="MOS, years served, commendations, etc.">
+      </div>
+
+      <div class="form-actions">
+        <button type="submit" class="btn-primary">Save Changes</button>
+        <button type="button" class="btn-cancel" onclick="toggleEdit()">Cancel</button>
+      </div>
+    </form>
+  </div>
+
+  <!-- QUICK LINKS -->
+  <div class="quick-links">
+    <a href="/hr/employees/{{ emp.employee_id }}" class="quick-link">📋 Qualifications & Certifications</a>
+  </div>
+
+</div>
+
+<style>
+.back-link { color:#f0a23a; text-decoration:none; font-size:13px; display:inline-block; margin-bottom:8px; }
+.back-link:hover { text-decoration:underline; }
+.header-badges { display:flex; gap:8px; align-items:center; flex-wrap:wrap; margin-top:8px; }
+.cat-badge { padding:4px 10px; border-radius:12px; font-size:12px; font-weight:bold; }
+.cat-fulltime  { background:#0a2e1a; color:#3ecf8e; }
+.cat-parttime  { background:#0a2040; color:#00bfff; }
+.cat-contract  { background:#2a1e00; color:#ff9800; }
+.cat-volunteer { background:#1a0a2e; color:#ce93d8; }
+.status-dot { padding:4px 10px; border-radius:12px; font-size:12px; font-weight:bold; }
+.status-active     { background:#0a2e1a; color:#3ecf8e; }
+.status-leave      { background:#2a1e00; color:#ff9800; }
+.status-inactive   { background:#2d3b4b; color:#91a0b3; }
+.status-terminated { background:#3a0f00; color:#f36f6f; }
+.vet-badge { background:#1a1a3a; color:#9fa8da; padding:4px 10px; border-radius:12px; font-size:12px; font-weight:bold; }
+.vet-yes { color:#9fa8da; font-weight:bold; }
+
+.detail-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); gap:20px; margin:20px 0; }
+.detail-section { background:#17202b; border:1px solid #2d3b4b; border-radius:8px; padding:20px; margin-bottom:20px; }
+.detail-section h3 { margin:0 0 15px; color:#f0a23a; font-size:13px; text-transform:uppercase; letter-spacing:1px; border-bottom:1px solid #2d3b4b; padding-bottom:10px; }
+.veteran-section { border-color:#3f3f6a; }
+.veteran-section h3 { color:#9fa8da; }
+.info-list { list-style:none; padding:0; margin:0; }
+.info-list li { display:flex; flex-direction:column; padding:8px 0; border-bottom:1px solid #2d3b4b; font-size:13px; }
+.info-list li:last-child { border-bottom:none; }
+.info-list strong { color:#91a0b3; font-size:10px; text-transform:uppercase; letter-spacing:1px; margin-bottom:3px; }
+.info-list a { color:#0066cc; text-decoration:none; }
+.info-list a:hover { text-decoration:underline; }
+.mono { font-family:monospace; color:#f0a23a; }
+.panel-head-inline { display:flex; justify-content:space-between; align-items:center; }
+.panel-head-inline h3 { margin:0; color:#f0a23a; font-size:13px; text-transform:uppercase; letter-spacing:1px; }
+
+.edit-form { margin-top:20px; }
+.form-row { display:grid; grid-template-columns:1fr 1fr; gap:16px; margin-bottom:16px; }
+.veteran-row { align-items:end; }
+.form-group { display:flex; flex-direction:column; }
+.form-group label { color:#91a0b3; font-size:11px; text-transform:uppercase; letter-spacing:1px; margin-bottom:5px; }
+.form-group input, .form-group select { padding:8px 10px; background:#0c1219; border:1px solid #2d3b4b; color:#e8edf3; border-radius:4px; font-size:13px; }
+.form-group input:focus, .form-group select:focus { outline:none; border-color:#f0a23a; }
+.checkbox-group label { flex-direction:row; align-items:center; cursor:pointer; font-size:14px; color:#e8edf3; text-transform:none; letter-spacing:0; }
+.checkbox-group input[type=checkbox] { width:16px; height:16px; cursor:pointer; }
+.form-actions { display:flex; gap:10px; margin-top:20px; }
+.btn-cancel { background:#17202b; color:#91a0b3; border:1px solid #2d3b4b; padding:8px 16px; border-radius:4px; cursor:pointer; }
+.btn-cancel:hover { color:#fff; }
+
+.quick-links { display:flex; gap:12px; flex-wrap:wrap; margin-top:8px; }
+.quick-link { background:#17202b; border:1px solid #2d3b4b; border-radius:6px; padding:10px 16px; color:#e8edf3; text-decoration:none; font-size:13px; }
+.quick-link:hover { border-color:#f0a23a; color:#f0a23a; }
+</style>
+
+<script>
+function toggleEdit() {
+  const form = document.getElementById('editForm');
+  form.style.display = form.style.display === 'none' ? 'block' : 'none';
+}
+</script>
+{% endblock %}

@@ -1,0 +1,57 @@
+{% extends 'base.html' %}
+{% block content %}
+<header class="page-head">
+  <div>
+    <p class="eyebrow">ADMIN</p>
+    <h1>Bootstrap Users</h1>
+    <p>Create admin and optional test users for immediate access.</p>
+  </div>
+</header>
+
+<section class="panel">
+  <h2>Create Accounts</h2>
+  <form method="post" class="form-stack">
+    <label>Admin Username</label>
+    <input type="text" name="admin_username" required>
+
+    <label>Admin Display Name</label>
+    <input type="text" name="admin_display_name" placeholder="Admin">
+
+    <label>Admin Password (min 10 chars)</label>
+    <input type="password" name="admin_password" required>
+
+    <label><input type="checkbox" name="create_test_users"> Also create test users (atlas_hr, atlas_ops, atlas_staff)</label>
+
+    <label>Test Password (min 10 chars)</label>
+    <input type="password" name="test_password" placeholder="Required if test users enabled">
+
+    <button type="submit">Run User Bootstrap</button>
+  </form>
+</section>
+
+<section class="panel">
+  <h2>Existing App Users</h2>
+  <table>
+    <thead>
+      <tr>
+        <th>Username</th>
+        <th>Display Name</th>
+        <th>Active</th>
+        <th>Created</th>
+        <th>Last Login</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for user in users %}
+      <tr>
+        <td>{{ user.username }}</td>
+        <td>{{ user.display_name }}</td>
+        <td>{{ user.active }}</td>
+        <td>{{ user.created_at }}</td>
+        <td>{{ user.last_login_at or '-' }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</section>
+{% endblock %}

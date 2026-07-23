@@ -1,0 +1,356 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="content">
+  <div class="page-header">
+    <a href="/equipment" class="back-link">← Equipment Inventory</a>
+    <h1>{{ equipment.equipment_name }}</h1>
+    <span class="type-badge">{{ equipment.type_name }}</span>
+    <span class="status-badge status-{{ (equipment.status or 'unknown')|lower }}">{{ equipment.status or '—' }}</span>
+  </div>
+
+  <div class="detail-grid">
+    <div class="detail-section">
+      <h3>Identification & Specs</h3>
+      <ul class="info-list">
+        <li><strong>Manufacturer</strong>{{ equipment.manufacturer or '—' }}</li>
+        <li><strong>Model Number</strong><span class="mono">{{ equipment.model_number or '—' }}</span></li>
+        <li><strong>Serial Number</strong><span class="mono serial">{{ equipment.serial_number or '—' }}</span></li>
+        <li><strong>Equipment Type</strong>{{ equipment.type_name }}</li>
+        <li><strong>Warranty Expires</strong>{{ equipment.warranty_expiration or '—' }}</li>
+        <li><strong>Maintenance Schedule</strong>{{ equipment.maintenance_schedule or '—' }}</li>
+        <li><strong>Notes</strong>{{ equipment.notes or '—' }}</li>
+      </ul>
+    </div>
+
+    <div class="detail-section">
+      <h3>Purchase & Vendor</h3>
+      <ul class="info-list">
+        <li><strong>Purchase Date</strong>{{ equipment.purchase_date or '—' }}</li>
+        <li><strong>Purchase Cost</strong>{% if equipment.purchase_cost %}${{ "{:,.2f}".format(equipment.purchase_cost) }}{% else %}—{% endif %}</li>
+        {% if equipment.vendor_id %}
+        <li><strong>Vendor</strong><a href="/vendors/{{ equipment.vendor_id }}" class="vendor-link">{{ equipment.vendor_name }}</a></li>
+        <li><strong>Vendor Phone</strong>{% if equipment.vendor_phone %}<a href="tel:{{ equipment.vendor_phone }}">{{ equipment.vendor_phone }}</a>{% else %}—{% endif %}</li>
+        <li><strong>Vendor Email</strong>{% if equipment.vendor_email %}<a href="mailto:{{ equipment.vendor_email }}">{{ equipment.vendor_email }}</a>{% else %}—{% endif %}</li>
+        <li><strong>Vendor Website</strong>{% if equipment.vendor_website %}<a href="{{ equipment.vendor_website }}" target="_blank" rel="noopener">{{ equipment.vendor_website }}</a>{% else %}—{% endif %}</li>
+        {% else %}
+        <li><strong>Vendor</strong>Not recorded</li>
+        {% endif %}
+      </ul>
+    </div>
+
+    <div class="detail-section">
+      <h3>Assignment</h3>
+      {% if bay_assignment %}
+      <div class="assignment-block bay">
+        <div class="assign-icon">🛸</div>
+        <div>
+          <strong>{{ bay_assignment.bay_name }}</strong>
+          <p>{{ bay_assignment.location_description }}</p>
+          <p>Assigned: {{ bay_assignment.assigned_date }}</p>
+          <p>Priority: {{ bay_assignment.dispatch_priority }}</p>
+        </div>
+      </div>
+      {% elif vehicle_assignment %}
+      <div class="assignment-block vehicle">
+        <div class="assign-icon">🚐</div>
+        <div>
+          <strong>Unit {{ vehicle_assignment.unit_number }} — {{ vehicle_assignment.year }} {{ vehicle_assignment.make }} {{ vehicle_assignment.model }}</strong>
+          <p>Plate: {{ vehicle_assignment.license_plate or '—' }}</p>
+          <p>Location: {{ vehicle_assignment.installation_location or '—' }}</p>
+          <p>Installed: {{ vehicle_assignment.installation_date or '—' }}</p>
+          <a href="/fleet/{{ vehicle_assignment.vehicle_id }}" class="btn-small" style="margin-top:8px;display:inline-block">View Vehicle</a>
+        </div>
+      </div>
+      {% elif equipment.current_location %}
+      <div class="assignment-block location">
+        <div class="assign-icon">📍</div>
+        <div>
+          <strong>{{ equipment.current_location }}</strong>
+        </div>
+      </div>
+      {% else %}
+      <p class="unassigned">No current assignment on record</p>
+      {% endif %}
+    </div>
+  </div>
+
+  {% if capabilities %}
+  <div class="detail-section" style="margin-bottom:20px">
+    <h3>Operational Capabilities</h3>
+    <table class="data-table">
+      <thead>
+        <tr><th>Capability</th><th>Max Range</th><th>Flight Time</th><th>Payload</th><th>Altitude</th><th>Required Cert</th></tr>
+      </thead>
+      <tbody>
+        {% for cap in capabilities %}
+        <tr>
+          <td><strong>{{ cap.capability_name }}</strong><br><small>{{ cap.capability_description or '' }}</small></td>
+          <td>{{ cap.max_distance_miles or '—' }} mi</td>
+          <td>{{ cap.max_flight_time_minutes or '—' }} min</td>
+          <td>{{ cap.payload_capacity_pounds or '—' }} lbs</td>
+          <td>{{ cap.operating_altitude_feet or '—' }} ft</td>
+          <td>{% if cap.certification_name %}<span class="cert-req">{{ cap.certification_name }}</span>{% else %}—{% endif %}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% endif %}
+
+  {% if maintenance %}
+  <div class="detail-section">
+    <h3>Maintenance History</h3>
+    <table class="data-table">
+      <thead>
+        <tr><th>Date</th><th>Type</th><th>Description</th><th>Vendor</th><th>Cost</th><th>Next Service</th></tr>
+      </thead>
+      <tbody>
+        {% for m in maintenance %}
+        <tr>
+          <td>{{ m.maintenance_date }}</td>
+          <td>{{ m.maintenance_type or '—' }}</td>
+          <td>{{ m.description or '—' }}</td>
+          <td>{{ m.vendor_name or '—' }}</td>
+          <td>{% if m.cost %}${{ "{:,.2f}".format(m.cost) }}{% else %}—{% endif %}</td>
+          <td>{{ m.next_maintenance_date or '—' }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% endif %}
+
+</div>
+
+<style>
+.back-link { color:#f0a23a; text-decoration:none; display:inline-block; margin-bottom:8px; font-size:13px; }
+.back-link:hover { text-decoration:underline; }
+.page-header h1 { display:inline; margin-right:12px; }
+.type-badge { background:#17202b; color:#91a0b3; padding:4px 10px; border-radius:4px; font-size:12px; margin-right:6px; }
+.status-badge { padding:4px 10px; border-radius:4px; font-size:12px; font-weight:bold; }
+.status-operational { background:#0a2e1a; color:#3ecf8e; }
+.status-maintenance { background:#2a1e00; color:#ff9800; }
+.status-retired, .status-unknown { background:#2d3b4b; color:#91a0b3; }
+.status-damaged { background:#3a0f00; color:#f36f6f; }
+.detail-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(280px,1fr)); gap:20px; margin:20px 0; }
+.detail-section { background:#17202b; border:1px solid #2d3b4b; border-radius:8px; padding:20px; margin-bottom:20px; }
+.detail-section h3 { margin:0 0 15px; color:#f0a23a; font-size:13px; text-transform:uppercase; letter-spacing:1px; border-bottom:1px solid #2d3b4b; padding-bottom:10px; }
+.info-list { list-style:none; padding:0; margin:0; }
+.info-list li { display:flex; flex-direction:column; padding:8px 0; border-bottom:1px solid #2d3b4b; font-size:13px; }
+.info-list li:last-child { border-bottom:none; }
+.info-list strong { color:#91a0b3; font-size:10px; text-transform:uppercase; letter-spacing:1px; margin-bottom:3px; }
+.info-list a { color:#0066cc; text-decoration:none; }
+.info-list a:hover { text-decoration:underline; }
+.mono { font-family:monospace; color:#e8edf3; }
+.serial { color:#f0a23a; font-size:14px; letter-spacing:1px; }
+.vendor-link { color:#f0a23a; font-weight:bold; text-decoration:none; }
+.vendor-link:hover { text-decoration:underline; }
+.assignment-block { display:flex; gap:15px; align-items:flex-start; padding:5px 0; }
+.assignment-block strong { color:#e8edf3; display:block; margin-bottom:4px; }
+.assignment-block p { margin:3px 0; color:#91a0b3; font-size:13px; }
+.assign-icon { font-size:28px; }
+.assignment-block.bay strong { color:#00bfff; }
+.assignment-block.vehicle strong { color:#3ecf8e; }
+.assignment-block.location strong { color:#f0a23a; }
+.unassigned { color:#91a0b3; font-style:italic; }
+.cert-req { background:#0a2040; color:#00bfff; padding:2px 6px; border-radius:3px; font-size:11px; }
+.data-table small { color:#91a0b3; display:block; font-size:11px; }
+</style>
+
+    <div class="detail-grid">
+        <div class="detail-section">
+            <h3>Equipment Details</h3>
+            <ul class="info-list">
+                <li><strong>Equipment Type:</strong> {{ equipment.type_name }}</li>
+                <li><strong>Model:</strong> {{ equipment.model_number or '—' }}</li>
+                <li><strong>Serial Number:</strong> {{ equipment.serial_number or '—' }}</li>
+                <li><strong>Manufacturer:</strong> {{ equipment.manufacturer or '—' }}</li>
+                <li><strong>Status:</strong> <span class="status-badge status-{{ equipment.status|lower }}">{{ equipment.status or '—' }}</span></li>
+            </ul>
+        </div>
+
+        <div class="detail-section">
+            <h3>Acquisition & Warranty</h3>
+            <ul class="info-list">
+                <li><strong>Purchase Date:</strong> {{ equipment.purchase_date or '—' }}</li>
+                <li><strong>Purchase Cost:</strong> ${{ "%.2f"|format(equipment.purchase_cost or 0) }}</li>
+                <li><strong>Warranty Expiration:</strong> {{ equipment.warranty_expiration or '—' }}</li>
+                <li><strong>Maintenance Schedule:</strong> {{ equipment.maintenance_schedule or '—' }}</li>
+                <li><strong>Vendor:</strong> {{ equipment.vendor_name or '—' }}</li>
+            </ul>
+        </div>
+
+        <div class="detail-section">
+            <h3>Location & Status</h3>
+            <ul class="info-list">
+                <li><strong>Current Location:</strong> {{ equipment.current_location or '—' }}</li>
+                <li><strong>Notes:</strong> {{ equipment.notes or 'No notes' }}</li>
+            </ul>
+        </div>
+    </div>
+
+    {% if bay_assignment %}
+    <div class="detail-section">
+        <h3>Drone Bay Assignment</h3>
+        <ul class="info-list">
+            <li><strong>Bay Name:</strong> {{ bay_assignment.bay_name }}</li>
+            <li><strong>Location:</strong> {{ bay_assignment.location_description }}</li>
+            <li><strong>Assigned Date:</strong> {{ bay_assignment.assigned_date }}</li>
+            <li><strong>Dispatch Priority:</strong> {{ bay_assignment.dispatch_priority }}</li>
+        </ul>
+    </div>
+    {% endif %}
+
+    {% if capabilities %}
+    <div class="detail-section">
+        <h3>Capabilities</h3>
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>Capability</th>
+                    <th>Max Distance</th>
+                    <th>Max Flight Time</th>
+                    <th>Payload</th>
+                    <th>Operating Altitude</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for cap in capabilities %}
+                <tr>
+                    <td>{{ cap.capability_name }}</td>
+                    <td>{{ cap.max_distance_miles or '—' }} mi</td>
+                    <td>{{ cap.max_flight_time_minutes or '—' }} min</td>
+                    <td>{{ cap.payload_capacity_pounds or '—' }} lbs</td>
+                    <td>{{ cap.operating_altitude_feet or '—' }} ft</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% endif %}
+
+    {% if maintenance %}
+    <div class="detail-section">
+        <h3>Maintenance History</h3>
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>Date</th>
+                    <th>Type</th>
+                    <th>Description</th>
+                    <th>Vendor</th>
+                    <th>Cost</th>
+                    <th>Next Maintenance</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for maint in maintenance %}
+                <tr>
+                    <td>{{ maint.maintenance_date }}</td>
+                    <td>{{ maint.maintenance_type }}</td>
+                    <td>{{ maint.description or '—' }}</td>
+                    <td>{{ maint.vendor_id or '—' }}</td>
+                    <td>${{ "%.2f"|format(maint.cost or 0) }}</td>
+                    <td>{{ maint.next_maintenance_date or '—' }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% endif %}
+</div>
+
+<style>
+.back-link {
+    color: #0066cc;
+    text-decoration: none;
+    margin-bottom: 10px;
+    display: inline-block;
+}
+
+.back-link:hover {
+    text-decoration: underline;
+}
+
+.type-badge {
+    display: inline-block;
+    background: #0066cc;
+    color: white;
+    padding: 4px 12px;
+    border-radius: 20px;
+    font-size: 12px;
+    margin-left: 10px;
+}
+
+.detail-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 20px;
+    margin-bottom: 30px;
+}
+
+.detail-section {
+    background: #1e1e1e;
+    padding: 20px;
+    border-radius: 8px;
+    border: 1px solid #333;
+}
+
+.detail-section h3 {
+    margin-top: 0;
+    color: #fff;
+    border-bottom: 2px solid #0066cc;
+    padding-bottom: 10px;
+}
+
+.info-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+}
+
+.info-list li {
+    padding: 8px 0;
+    border-bottom: 1px solid #333;
+}
+
+.info-list li:last-child {
+    border-bottom: none;
+}
+
+.info-list strong {
+    color: #00bfff;
+    display: block;
+    font-size: 12px;
+    text-transform: uppercase;
+    margin-bottom: 4px;
+}
+
+.status-badge {
+    padding: 4px 8px;
+    border-radius: 3px;
+    font-size: 12px;
+    font-weight: bold;
+}
+
+.status-operational {
+    background: #4caf50;
+    color: white;
+}
+
+.status-maintenance {
+    background: #ff9800;
+    color: white;
+}
+
+.status-retired {
+    background: #666;
+    color: #ccc;
+}
+
+.status-damaged {
+    background: #f44336;
+    color: white;
+}
+</style>
+{% endblock %}

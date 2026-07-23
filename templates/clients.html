@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="content">
+  <div class="page-header">
+    <h1>Clients</h1>
+    <p class="subtitle">Customer organizations and accounts</p>
+  </div>
+
+  <div class="sample-banner">⚠ SAMPLE DATA — Records marked [SAMPLE] are for testing only. Do not use for production operations.</div>
+
+  <div class="filter-section">
+    <input type="text" id="searchInput" placeholder="Search clients..." class="search-box">
+  </div>
+
+  {% if clients %}
+  <table class="data-table">
+    <thead>
+      <tr><th>Company</th><th>Address</th><th>Contact</th><th>Phone</th><th>Website</th><th>Status</th><th></th></tr>
+    </thead>
+    <tbody>
+      {% for c in clients %}
+      <tr>
+        <td>
+          <strong>{{ c.display_name }}</strong>
+          {% if c.legal_name and c.legal_name != c.display_name %}<br><small>{{ c.legal_name }}</small>{% endif %}
+          {% if c.client_code %}<br><small class="code-tag">{{ c.client_code }}</small>{% endif %}
+        </td>
+        <td>
+          {% if c.address_line1 %}{{ c.address_line1 }}<br>{% endif %}
+          {% if c.city %}{{ c.city }}, {{ c.state_province }} {{ c.postal_code or '' }}{% else %}—{% endif %}
+        </td>
+        <td>
+          {% if c.contact_name %}
+            <strong>{{ c.contact_name }}</strong>
+            {% if c.contact_title %}<br><small>{{ c.contact_title }}</small>{% endif %}
+          {% else %}—{% endif %}
+        </td>
+        <td>{% if c.phone %}<a href="tel:{{ c.phone }}">{{ c.phone }}</a>{% else %}—{% endif %}</td>
+        <td>{% if c.website %}<a href="{{ c.website }}" target="_blank" rel="noopener" class="ext-link">Visit ↗</a>{% else %}—{% endif %}</td>
+        <td><span class="status-dot status-{{ (c.status or 'active')|lower }}">{{ c.status or 'Active' }}</span></td>
+        <td><a href="/clients/{{ c.client_id }}" class="btn-small">Details</a></td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <div class="empty-state"><p>No clients found.</p></div>
+  {% endif %}
+</div>
+
+<style>
+.filter-section { margin-bottom:20px; }
+.search-box { width:100%; max-width:400px; padding:8px 12px; border:1px solid #2d3b4b; background:#17202b; color:#e8edf3; border-radius:4px; }
+.code-tag { background:#17202b; color:#f0a23a; padding:1px 5px; border-radius:3px; font-family:monospace; }
+.ext-link { color:#0066cc; text-decoration:none; }
+.ext-link:hover { text-decoration:underline; }
+.status-dot { padding:3px 8px; border-radius:12px; font-size:11px; font-weight:bold; }
+.status-active { background:#0a2e1a; color:#3ecf8e; }
+.status-inactive { background:#2d3b4b; color:#91a0b3; }
+small { color:#91a0b3; font-size:11px; }
+</style>
+
+<script>
+document.getElementById('searchInput').addEventListener('keyup', function(e) {
+  const q = e.target.value.toLowerCase();
+  document.querySelectorAll('.data-table tbody tr').forEach(r => {
+    r.style.display = r.textContent.toLowerCase().includes(q) ? '' : 'none';
+  });
+});
+</script>
+{% endblock %}

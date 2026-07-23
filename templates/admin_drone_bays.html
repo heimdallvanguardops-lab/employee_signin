@@ -1,0 +1,238 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="content">
+    <div class="page-header">
+        <h1>Admin: Manage Drone Bays</h1>
+        <p class="subtitle">Configure storage bays and equipment assignments</p>
+    </div>
+
+    <div class="admin-section">
+        <button class="btn-primary" onclick="showAddForm()">+ Add Drone Bay</button>
+
+        {% if bays %}
+        {% for bay in bays %}
+        <div class="bay-management-card">
+            <div class="bay-header">
+                <h3>{{ bay.bay_name }}</h3>
+                <span class="location">{{ bay.location_description }}</span>
+            </div>
+
+            <div class="bay-info">
+                <div class="info-grid">
+                    <div class="info-item">
+                        <strong>Light Commercial Capacity</strong>
+                        <span class="value">{{ bay.capacity_light_drones }}</span>
+                    </div>
+                    <div class="info-item">
+                        <strong>Agricultural Capacity</strong>
+                        <span class="value">{{ bay.capacity_agricultural_drones }}</span>
+                    </div>
+                    <div class="info-item">
+                        <strong>Status</strong>
+                        <span class="value">{{ bay.status or 'operational' }}</span>
+                    </div>
+                </div>
+            </div>
+
+            {% if bay.assigned_drones %}
+            <div class="bay-drones">
+                <h4>Assigned Drones</h4>
+                <ul class="drone-list">
+                    {% for drone in bay.assigned_drones %}
+                    <li>
+                        <strong>{{ drone.equipment_name }}</strong>
+                        <span class="type-tag">{{ drone.type_name }}</span>
+                    </li>
+                    {% endfor %}
+                </ul>
+            </div>
+            {% else %}
+            <div class="bay-drones">
+                <p class="empty">No drones assigned to this bay</p>
+            </div>
+            {% endif %}
+
+            <div class="bay-actions">
+                <button class="btn-small" onclick="editBay({{ bay.bay_id }})">Edit</button>
+                <button class="btn-small" onclick="assignDrone({{ bay.bay_id }})">Assign Drone</button>
+                <button class="btn-small btn-danger" onclick="deleteBay({{ bay.bay_id }})">Delete</button>
+            </div>
+        </div>
+        {% endfor %}
+        {% else %}
+        <p class="empty-state">No drone bays configured.</p>
+        {% endif %}
+    </div>
+</div>
+
+<style>
+.admin-section {
+    background: transparent;
+    padding: 0;
+}
+
+.bay-management-card {
+    background: #1e1e1e;
+    border: 1px solid #333;
+    border-radius: 8px;
+    margin-bottom: 20px;
+    overflow: hidden;
+}
+
+.bay-header {
+    background: #0066cc;
+    color: white;
+    padding: 15px;
+}
+
+.bay-header h3 {
+    margin: 0;
+    font-size: 18px;
+}
+
+.location {
+    display: block;
+    font-size: 12px;
+    opacity: 0.8;
+    margin-top: 5px;
+}
+
+.bay-info {
+    padding: 15px;
+    background: #1e1e1e;
+}
+
+.info-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 15px;
+}
+
+.info-item {
+    background: #252525;
+    padding: 10px;
+    border-radius: 4px;
+}
+
+.info-item strong {
+    display: block;
+    color: #00bfff;
+    font-size: 12px;
+    text-transform: uppercase;
+    margin-bottom: 5px;
+}
+
+.info-item .value {
+    display: block;
+    color: #fff;
+    font-size: 18px;
+    font-weight: bold;
+}
+
+.bay-drones {
+    padding: 15px;
+    background: #252525;
+    border-top: 1px solid #333;
+}
+
+.bay-drones h4 {
+    margin: 0 0 10px 0;
+    color: #fff;
+    font-size: 14px;
+}
+
+.drone-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+}
+
+.drone-list li {
+    padding: 8px;
+    background: #1e1e1e;
+    border-radius: 4px;
+    margin-bottom: 5px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.drone-list strong {
+    color: #fff;
+}
+
+.type-tag {
+    background: #0066cc;
+    color: white;
+    padding: 2px 6px;
+    border-radius: 3px;
+    font-size: 11px;
+}
+
+.empty {
+    color: #666;
+    text-align: center;
+    padding: 15px;
+}
+
+.bay-actions {
+    padding: 15px;
+    background: #1e1e1e;
+    border-top: 1px solid #333;
+    display: flex;
+    gap: 10px;
+}
+
+.btn-small {
+    background: #0066cc;
+    color: white;
+    border: none;
+    padding: 6px 12px;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 12px;
+}
+
+.btn-small:hover {
+    background: #0052a3;
+}
+
+.btn-small.btn-danger {
+    background: #f44336;
+}
+
+.btn-small.btn-danger:hover {
+    background: #d32f2f;
+}
+
+.empty-state {
+    background: #1e1e1e;
+    padding: 40px;
+    text-align: center;
+    color: #666;
+    border-radius: 8px;
+    border: 1px solid #333;
+}
+</style>
+
+<script>
+function showAddForm() {
+    alert('Add drone bay form - coming soon');
+}
+
+function editBay(bayId) {
+    alert('Edit bay ' + bayId);
+}
+
+function assignDrone(bayId) {
+    alert('Assign drone to bay ' + bayId);
+}
+
+function deleteBay(bayId) {
+    if (confirm('Are you sure you want to delete this bay?')) {
+        alert('Delete bay ' + bayId);
+    }
+}
+</script>
+{% endblock %}

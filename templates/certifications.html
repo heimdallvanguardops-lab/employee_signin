@@ -1,0 +1,158 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="content">
+    <div class="page-header">
+        <h1>Available Certifications</h1>
+        <p class="subtitle">Required training and qualifications for operations</p>
+    </div>
+
+    {% if certifications %}
+    <div class="cert-grid">
+        {% for cert in certifications %}
+        <div class="cert-card">
+            <div class="cert-header">
+                <h3><a href="/certification/{{ cert.certification_id }}">{{ cert.certification_name }}</a></h3>
+                <span class="cert-code">{{ cert.certification_code }}</span>
+            </div>
+            <div class="cert-body">
+                <p>{{ cert.description or 'No description' }}</p>
+                <ul class="cert-details">
+                    <li><strong>Issuing Authority:</strong> {{ cert.issuing_authority or '—' }}</li>
+                    <li><strong>Duration:</strong> {{ cert.duration_hours or '—' }} hours</li>
+                    <li><strong>Renewal Frequency:</strong> {{ cert.renewal_frequency_months or 'No expiration' }} months</li>
+                    <li><strong>Cost:</strong> ${{ "%.2f"|format(cert.cost or 0) }}</li>
+                    <li><strong>Required:</strong> {% if cert.is_mandatory %}<span class="badge-mandatory">Yes</span>{% else %}<span class="badge-optional">Optional</span>{% endif %}</li>
+                </ul>
+            </div>
+            <div class="cert-footer">
+                <a href="/certification/{{ cert.certification_id }}" class="btn-secondary">View Details</a>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="empty-state">
+        <p>No certifications found.</p>
+    </div>
+    {% endif %}
+</div>
+
+<style>
+.cert-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+    gap: 20px;
+}
+
+.cert-card {
+    background: #1e1e1e;
+    border: 1px solid #333;
+    border-radius: 8px;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+}
+
+.cert-header {
+    background: #0066cc;
+    color: white;
+    padding: 15px;
+    border-bottom: 3px solid #0052a3;
+}
+
+.cert-header h3 {
+    margin: 0;
+    font-size: 18px;
+}
+
+.cert-header h3 a {
+    color: white;
+    text-decoration: none;
+}
+
+.cert-header h3 a:hover {
+    text-decoration: underline;
+}
+
+.cert-code {
+    display: inline-block;
+    background: rgba(0,0,0,0.3);
+    padding: 4px 8px;
+    border-radius: 3px;
+    font-size: 12px;
+    margin-top: 8px;
+}
+
+.cert-body {
+    padding: 15px;
+    flex: 1;
+}
+
+.cert-body p {
+    margin: 0 0 15px 0;
+    color: #aaa;
+}
+
+.cert-details {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+}
+
+.cert-details li {
+    padding: 6px 0;
+    font-size: 14px;
+    color: #888;
+    border-bottom: 1px solid #333;
+}
+
+.cert-details li:last-child {
+    border-bottom: none;
+}
+
+.cert-details strong {
+    color: #00bfff;
+    font-size: 12px;
+    text-transform: uppercase;
+}
+
+.badge-mandatory {
+    background: #f44336;
+    color: white;
+    padding: 2px 6px;
+    border-radius: 3px;
+    font-size: 11px;
+}
+
+.badge-optional {
+    background: #666;
+    color: #ccc;
+    padding: 2px 6px;
+    border-radius: 3px;
+    font-size: 11px;
+}
+
+.cert-footer {
+    padding: 15px;
+    border-top: 1px solid #333;
+    text-align: center;
+}
+
+.btn-secondary {
+    background: #333;
+    color: #0066cc;
+    padding: 8px 16px;
+    border-radius: 4px;
+    text-decoration: none;
+    border: 1px solid #0066cc;
+    cursor: pointer;
+    transition: all 0.3s;
+}
+
+.btn-secondary:hover {
+    background: #0066cc;
+    color: white;
+}
+</style>
+{% endblock %}

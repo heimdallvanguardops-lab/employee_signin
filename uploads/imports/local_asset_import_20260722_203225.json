@@ -1,0 +1,32 @@
+{
+  "imported_at": "2026-07-23T00:32:25.411168+00:00",
+  "project_root": "C:\\Users\\drtho\\OneDrive\\Desktop\\Project_Atlas",
+  "documents_found": 78,
+  "images_found": 18,
+  "documents_copied": 78,
+  "images_copied": 18,
+  "documents_registered_in_db": 57,
+  "errors": [
+    "CHATGPT_IMPORT_QUICKSTART.md: duplicate key value violates unique constraint \"hvo_documents_document_number_key\"\nDETAIL:  Key (document_number)=(HVO-2026-00099) already exists.",
+    "HVO_Employee_Handbook_VR_IPE_Bidding_Developer_Code.xlsx: duplicate key value violates unique constraint \"hvo_documents_document_number_key\"\nDETAIL:  Key (document_number)=(HVO-2026-00102) already exists.",
+    "HVO_MAICU1_Database_Developer_Blueprint.xlsx: duplicate key value violates unique constraint \"hvo_documents_document_number_key\"\nDETAIL:  Key (document_number)=(HVO-2026-00103) already exists.",
+    "HVO_MAICU1_Engineering_Master.xlsx: duplicate key value violates unique constraint \"hvo_documents_document_number_key\"\nDETAIL:  Key (document_number)=(HVO-2026-00104) already exists.",
+    "HVO_Uniform_Credential_Brand_Standards.xlsx: duplicate key value violates unique constraint \"hvo_documents_document_number_key\"\nDETAIL:  Key (document_number)=(HVO-2026-00105) already exists.",
+    "Project_Atlas_Conversations.txt: duplicate key value violates unique constraint \"hvo_documents_document_number_key\"\nDETAIL:  Key (document_number)=(HVO-2026-00106) already exists.",
+    "Project_Atlas_VR_Presentation.pptx: duplicate key value violates unique constraint \"hvo_documents_document_number_key\"\nDETAIL:  Key (document_number)=(HVO-2026-00107) already exists.",
+    "requirements.txt: duplicate key value violates unique constraint \"hvo_documents_document_number_key\"\nDETAIL:  Key (document_number)=(HVO-2026-00109) already exists.",
+    "030_QUICKSTART.md: duplicate key value violates unique constraint \"hvo_documents_document_number_key\"\nDETAIL:  Key (document_number)=(HVO-2026-00111) already exists.",
+    "030_VENDOR_CERTIFICATION_EQUIPMENT_SYSTEM.md: duplicate key value violates unique constraint \"hvo_documents_document_number_key\"\nDETAIL:  Key (document_number)=(HVO-2026-00112) already exists.",
+    "041_01_Atlas_Web_Portal_Foundation.docx: duplicate key value violates unique constraint \"hvo_documents_document_number_key\"\nDETAIL:  Key (document_number)=(HVO-2026-00113) already exists.",
+    "041_02_Verify_Atlas_Web_Portal_Foundation.docx: duplicate key value violates unique constraint \"hvo_documents_document_number_key\"\nDETAIL:  Key (document_number)=(HVO-2026-00114) already exists.",
+    "041_03_Atlas_Web_Portal_Launch_Guide.docx: duplicate key value violates unique constraint \"hvo_documents_document_number_key\"\nDETAIL:  Key (document_number)=(HVO-2026-00115) already exists.",
+    "CHATGPT_IMPORT_FEATURE.md: duplicate key value violates unique constraint \"hvo_documents_document_number_key\"\nDETAIL:  Key (document_number)=(HVO-2026-00116) already exists.",
+    "Project_Atlas_VR_One_Page_Summary.docx: duplicate key value violates unique constraint \"hvo_documents_document_number_key\"\nDETAIL:  Key (document_number)=(HVO-2026-00133) already exists.",
+    "Project_HEIMDALL_Master_Proposal_v1_1.docx: duplicate key value violates unique constraint \"hvo_documents_document_number_key\"\nDETAIL:  Key (document_number)=(HVO-2026-00134) already exists.",
+    "Project_HEIMDALL_Master_Proposal_v1_2.docx: duplicate key value violates unique constraint \"hvo_documents_document_number_key\"\nDETAIL:  Key (document_number)=(HVO-2026-00135) already exists.",
+    "Project_HEIMDALL_Master_Proposal_v1_3.docx: duplicate key value violates unique constraint \"hvo_documents_document_number_key\"\nDETAIL:  Key (document_number)=(HVO-2026-00136) already exists.",
+    "Project_HEIMDALL_Master_Proposal_v1_Expanded.docx: duplicate key value violates unique constraint \"hvo_documents_document_number_key\"\nDETAIL:  Key (document_number)=(HVO-2026-00137) already exists.",
+    "Project_HEIMDALL_VR_Master_Draft_v1.docx: duplicate key value violates unique constraint \"hvo_documents_document_number_key\"\nDETAIL:  Key (document_number)=(HVO-2026-00138) already exists.",
+    "Package_2_Business_Plan_Working_Draft.docx: duplicate key value violates unique constraint \"hvo_documents_document_number_key\"\nDETAIL:  Key (document_number)=(HVO-2026-00139) already exists."
+  ]
+}

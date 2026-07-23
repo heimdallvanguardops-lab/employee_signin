@@ -1,0 +1,92 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="content">
+  <div class="page-header">
+    <h1>HR: Employee Qualifications</h1>
+    <p class="subtitle">Track licenses and certifications for all employees</p>
+  </div>
+
+  <div class="compliance-banner">
+    <a href="/hr/compliance" class="compliance-link">⚠ View Expiring Credentials (next 90 days)</a>
+  </div>
+
+  {% if employees %}
+  <table class="data-table">
+    <thead>
+      <tr>
+        <th>Employee</th>
+        <th>Title</th>
+        <th>Qualifications</th>
+        <th>Alerts</th>
+        <th>Action</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for emp in employees %}
+      <tr>
+        <td><strong>{{ emp.first_name }} {{ emp.last_name }}</strong></td>
+        <td>{{ emp.job_title or '—' }}</td>
+        <td><span class="count-badge">{{ emp.qual_count }}</span></td>
+        <td>
+          {% if emp.expired_count > 0 %}
+            <span class="alert-badge">⚠ {{ emp.expired_count }} Expired</span>
+          {% else %}
+            <span class="ok-badge">✓ Current</span>
+          {% endif %}
+        </td>
+        <td><a href="/hr/employees/{{ emp.employee_id }}" class="btn-small">Manage</a></td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <div class="empty-state">
+    <p>No employees found. Add employees first.</p>
+  </div>
+  {% endif %}
+</div>
+
+<style>
+.compliance-banner {
+  background: #2a1a00;
+  border: 1px solid #ff9800;
+  border-radius: 6px;
+  padding: 12px 20px;
+  margin-bottom: 20px;
+}
+
+.compliance-link {
+  color: #ff9800;
+  text-decoration: none;
+  font-weight: bold;
+}
+
+.compliance-link:hover { text-decoration: underline; }
+
+.count-badge {
+  background: #1d2936;
+  color: #00bfff;
+  padding: 3px 10px;
+  border-radius: 12px;
+  font-weight: bold;
+  font-size: 13px;
+}
+
+.alert-badge {
+  background: #4a1a00;
+  color: #ff9800;
+  padding: 3px 8px;
+  border-radius: 4px;
+  font-size: 12px;
+  font-weight: bold;
+}
+
+.ok-badge {
+  background: #0a2e1a;
+  color: #3ecf8e;
+  padding: 3px 8px;
+  border-radius: 4px;
+  font-size: 12px;
+}
+</style>
+{% endblock %}

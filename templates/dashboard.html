@@ -1,27 +1,10 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Dashboard</title>
-    <style>
-        body { font-family: Arial, sans-serif; background: #f0f2f5; padding: 40px; }
-        .card { background: white; padding: 30px; border-radius: 10px;
-                box-shadow: 0 2px 12px rgba(0,0,0,0.1); max-width: 500px; margin: auto; }
-        h2 { color: #333; }
-        p { color: #555; }
-        a.btn { display: inline-block; margin-top: 20px; padding: 10px 24px;
-                background: #cc3300; color: white; text-decoration: none;
-                border-radius: 5px; font-size: 14px; }
-        a.btn:hover { background: #a82700; }
-    </style>
-</head>
-<body>
-    <div class="card">
-        <h2>Welcome, {{ name }}!</h2>
-        <p>You are successfully signed in.</p>
-        <p>Sign-in time has been recorded.</p>
-        <a href="{{ url_for('signout') }}" class="btn">Sign Out</a>
-    </div>
-</body>
-</html>
+{% extends 'base.html' %}
+{% block content %}
+<header class="page-head"><div><p class="eyebrow">PROJECT ATLAS</p><h1>Command Deck</h1><p>Live connection to {{ db_now.database_name }}</p></div><div class="server-time">{{ db_now.server_time }}</div></header>
+<section class="card-grid">
+{% for card in cards %}
+<a class="metric-card" href="{{ url_for(card.endpoint) }}"><span>{{ card.label }}</span><strong>{{ card.count }}</strong><small>{{ card.status }}</small></a>
+{% endfor %}
+</section>
+<section class="panel"><h2>Portal milestone 041</h2><p>The browser interface is online. Use the navigation rail to inspect your current Atlas records and record clock events.</p></section>
+{% endblock %}

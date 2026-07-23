@@ -1,0 +1,136 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="container">
+  <div class="page-header">
+    <h1>Conversations</h1>
+    <div class="page-actions">
+      <a href="{{ url_for('import_conversations') }}" class="btn btn-primary">+ Import Conversations</a>
+      <a href="{{ url_for('projects_list') }}" class="btn btn-secondary">View Projects</a>
+    </div>
+  </div>
+  
+  {% if conversations %}
+    <div class="conversations-grid">
+      {% for conv in conversations %}
+        <a href="{{ url_for('conversation_detail', conversation_id=conv.conversation_id) }}" class="conversation-card">
+          <div class="card-header">
+            <h3>{{ conv.title }}</h3>
+            <span class="message-count">{{ conv.message_count }} messages</span>
+          </div>
+          {% if conv.description %}
+            <p class="card-description">{{ conv.description }}</p>
+          {% endif %}
+          <div class="card-footer">
+            <small>Imported: {{ conv.imported_at.strftime('%Y-%m-%d %H:%M') if conv.imported_at else 'Unknown' }}</small>
+          </div>
+        </a>
+      {% endfor %}
+    </div>
+  {% else %}
+    <div class="empty-state">
+      <h2>No conversations yet</h2>
+      <p>Start by importing your ChatGPT conversations.</p>
+      <a href="{{ url_for('import_conversations') }}" class="btn btn-primary">Import Your First Conversation</a>
+    </div>
+  {% endif %}
+</div>
+
+<style>
+  .container {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 2rem;
+  }
+  
+  .page-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 2rem;
+  }
+  
+  .page-header h1 {
+    margin: 0;
+    font-size: 2rem;
+  }
+  
+  .page-actions {
+    display: flex;
+    gap: 1rem;
+  }
+  
+  .conversations-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: 1.5rem;
+  }
+  
+  .conversation-card {
+    display: block;
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 8px;
+    padding: 1.5rem;
+    text-decoration: none;
+    color: inherit;
+    transition: all 0.3s ease;
+  }
+  
+  .conversation-card:hover {
+    background: rgba(255, 255, 255, 0.08);
+    border-color: rgba(255, 255, 255, 0.2);
+    transform: translateY(-2px);
+  }
+  
+  .card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: start;
+    margin-bottom: 1rem;
+  }
+  
+  .card-header h3 {
+    margin: 0;
+    font-size: 1.1rem;
+    flex: 1;
+  }
+  
+  .message-count {
+    background: rgba(100, 200, 255, 0.2);
+    color: #64c8ff;
+    padding: 0.25rem 0.75rem;
+    border-radius: 12px;
+    font-size: 0.85rem;
+    white-space: nowrap;
+    margin-left: 0.5rem;
+  }
+  
+  .card-description {
+    font-size: 0.95rem;
+    opacity: 0.7;
+    margin: 0 0 1rem 0;
+    line-height: 1.4;
+  }
+  
+  .card-footer {
+    border-top: 1px solid rgba(255, 255, 255, 0.1);
+    padding-top: 1rem;
+    font-size: 0.85rem;
+    opacity: 0.6;
+  }
+  
+  .empty-state {
+    text-align: center;
+    padding: 3rem 1rem;
+  }
+  
+  .empty-state h2 {
+    margin-bottom: 0.5rem;
+  }
+  
+  .empty-state p {
+    margin-bottom: 1.5rem;
+    opacity: 0.7;
+  }
+</style>
+{% endblock %}

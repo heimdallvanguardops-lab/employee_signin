@@ -1,0 +1,40 @@
+{% extends 'base.html' %}
+{% block content %}
+<header class="page-head">
+  <div>
+    <p class="eyebrow">ADMIN</p>
+    <h1>System Status</h1>
+    <p>Database object readiness for website modules.</p>
+  </div>
+</header>
+
+<section class="panel">
+  <h2>Module Health</h2>
+  {% if missing_count == 0 %}
+    <p>All tracked modules are installed and reachable.</p>
+  {% else %}
+    <p>{{ missing_count }} tracked module(s) are missing. Run the full setup script to complete installation.</p>
+  {% endif %}
+
+  <table>
+    <thead>
+      <tr>
+        <th>Module</th>
+        <th>Database Object</th>
+        <th>Status</th>
+        <th>Records</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for module in modules %}
+      <tr>
+        <td>{{ module.label }}</td>
+        <td>{{ module.object_name }}</td>
+        <td>{% if module.installed %}Connected{% else %}Missing{% endif %}</td>
+        <td>{% if module.count is not none %}{{ module.count }}{% else %}-{% endif %}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</section>
+{% endblock %}

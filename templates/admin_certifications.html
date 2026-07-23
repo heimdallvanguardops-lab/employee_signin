@@ -1,0 +1,107 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="content">
+    <div class="page-header">
+        <h1>Admin: Manage Certifications</h1>
+        <p class="subtitle">Configure available certifications and training programs</p>
+    </div>
+
+    <div class="admin-section">
+        <button class="btn-primary" onclick="showAddForm()">+ Add Certification</button>
+
+        {% if certifications %}
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>Certification</th>
+                    <th>Code</th>
+                    <th>Authority</th>
+                    <th>Duration</th>
+                    <th>Renewal</th>
+                    <th>Cost</th>
+                    <th>Required</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for cert in certifications %}
+                <tr>
+                    <td><strong>{{ cert.certification_name }}</strong></td>
+                    <td><code>{{ cert.certification_code }}</code></td>
+                    <td>{{ cert.issuing_authority or '—' }}</td>
+                    <td>{{ cert.duration_hours or '—' }}h</td>
+                    <td>{{ cert.renewal_frequency_months or 'N/A' }}mo</td>
+                    <td>${{ "%.2f"|format(cert.cost or 0) }}</td>
+                    <td>{% if cert.is_mandatory %}<span class="badge-mandatory">Yes</span>{% else %}<span class="badge-optional">No</span>{% endif %}</td>
+                    <td>
+                        <button class="btn-small" onclick="editCert({{ cert.certification_id }})">Edit</button>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        {% else %}
+        <p class="empty-state">No certifications configured.</p>
+        {% endif %}
+    </div>
+</div>
+
+<style>
+.admin-section {
+    background: #1e1e1e;
+    padding: 20px;
+    border-radius: 8px;
+    border: 1px solid #333;
+}
+
+.badge-mandatory {
+    background: #f44336;
+    color: white;
+    padding: 3px 6px;
+    border-radius: 3px;
+    font-size: 11px;
+}
+
+.badge-optional {
+    background: #666;
+    color: #ccc;
+    padding: 3px 6px;
+    border-radius: 3px;
+    font-size: 11px;
+}
+
+code {
+    background: #252525;
+    padding: 3px 6px;
+    border-radius: 3px;
+    font-family: monospace;
+    color: #00bfff;
+    font-size: 12px;
+}
+
+.btn-small {
+    background: #0066cc;
+    color: white;
+    border: none;
+    padding: 4px 8px;
+    border-radius: 3px;
+    cursor: pointer;
+    font-size: 12px;
+}
+
+.btn-small:hover {
+    background: #0052a3;
+}
+</style>
+
+<script>
+function showAddForm() {
+    alert('Add certification form - coming soon');
+}
+
+function editCert(certId) {
+    alert('Edit certification ' + certId);
+}
+</script>
+{% endblock %}

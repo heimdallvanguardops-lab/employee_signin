@@ -1,0 +1,148 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="container">
+  <div class="conversation-header">
+    <a href="{{ url_for('conversations_list') }}" class="btn-back">&larr; Back to Conversations</a>
+    <h1>{{ conversation.title }}</h1>
+    {% if conversation.description %}
+      <p class="conversation-description">{{ conversation.description }}</p>
+    {% endif %}
+    <div class="conversation-meta">
+      <small>Imported: {{ conversation.imported_at.strftime('%Y-%m-%d %H:%M') if conversation.imported_at else 'Unknown' }}</small>
+      {% if conversation.message_count %}
+        <small>{{ conversation.message_count }} messages</small>
+      {% endif %}
+    </div>
+  </div>
+  
+  <div class="messages-container">
+    {% if messages %}
+      {% for message in messages %}
+        <div class="message message-{{ message.role }}">
+          <div class="message-role">{{ message.role|upper }}</div>
+          <div class="message-content">{{ message.content }}</div>
+          {% if message.created_at %}
+            <small class="message-time">{{ message.created_at.strftime('%Y-%m-%d %H:%M') if message.created_at else '' }}</small>
+          {% endif %}
+        </div>
+      {% endfor %}
+    {% else %}
+      <div class="empty-messages">No messages in this conversation</div>
+    {% endif %}
+  </div>
+</div>
+
+<style>
+  .container {
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 2rem;
+  }
+  
+  .conversation-header {
+    margin-bottom: 2rem;
+  }
+  
+  .btn-back {
+    display: inline-block;
+    margin-bottom: 1rem;
+    color: #64c8ff;
+    text-decoration: none;
+  }
+  
+  .btn-back:hover {
+    text-decoration: underline;
+  }
+  
+  .conversation-header h1 {
+    margin: 0 0 0.5rem 0;
+    font-size: 2rem;
+  }
+  
+  .conversation-description {
+    opacity: 0.7;
+    margin: 0.5rem 0 1rem 0;
+  }
+  
+  .conversation-meta {
+    display: flex;
+    gap: 2rem;
+    opacity: 0.6;
+    font-size: 0.9rem;
+  }
+  
+  .messages-container {
+    background: rgba(255, 255, 255, 0.02);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 8px;
+    overflow: hidden;
+  }
+  
+  .message {
+    padding: 1.5rem;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+    display: flex;
+    flex-direction: column;
+  }
+  
+  .message:last-child {
+    border-bottom: none;
+  }
+  
+  .message-user {
+    background: rgba(100, 150, 200, 0.05);
+  }
+  
+  .message-assistant {
+    background: rgba(150, 200, 100, 0.05);
+  }
+  
+  .message-system {
+    background: rgba(200, 150, 100, 0.05);
+  }
+  
+  .message-role {
+    display: inline-block;
+    font-size: 0.8rem;
+    font-weight: 600;
+    padding: 0.25rem 0.75rem;
+    border-radius: 4px;
+    margin-bottom: 0.75rem;
+    width: fit-content;
+  }
+  
+  .message-user .message-role {
+    background: rgba(100, 150, 200, 0.3);
+    color: #64b4ff;
+  }
+  
+  .message-assistant .message-role {
+    background: rgba(150, 200, 100, 0.3);
+    color: #96c864;
+  }
+  
+  .message-system .message-role {
+    background: rgba(200, 150, 100, 0.3);
+    color: #c89664;
+  }
+  
+  .message-content {
+    line-height: 1.6;
+    white-space: pre-wrap;
+    word-break: break-word;
+  }
+  
+  .message-time {
+    display: block;
+    margin-top: 0.75rem;
+    opacity: 0.5;
+    font-size: 0.85rem;
+  }
+  
+  .empty-messages {
+    padding: 2rem;
+    text-align: center;
+    opacity: 0.6;
+  }
+</style>
+{% endblock %}

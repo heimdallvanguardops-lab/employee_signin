@@ -1,0 +1,38 @@
+{% extends 'base.html' %}
+{% block content %}
+<header class="page-head">
+  <div>
+    <p class="eyebrow">ADMIN</p>
+    <h1>Asset Import History</h1>
+    <p>Manifest history for local document and image imports.</p>
+  </div>
+</header>
+
+<section class="panel">
+  <p><a href="{{ url_for('admin_import_local_assets') }}">Back to Import Local Assets</a></p>
+  <table>
+    <thead>
+      <tr>
+        <th>Manifest</th>
+        <th>Imported At</th>
+        <th>Docs Copied</th>
+        <th>Images Copied</th>
+        <th>DB Registered</th>
+        <th>Errors</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for m in manifests %}
+      <tr>
+        <td><a href="{{ url_for('admin_import_local_assets_history_detail', manifest_name=m.manifest_file) }}">{{ m.manifest_file }}</a></td>
+        <td>{{ m.imported_at }}</td>
+        <td>{{ m.documents_copied or 0 }}</td>
+        <td>{{ m.images_copied or 0 }}</td>
+        <td>{{ m.documents_registered_in_db or 0 }}</td>
+        <td>{{ (m.errors or [])|length }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</section>
+{% endblock %}

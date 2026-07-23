@@ -1,0 +1,433 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="content">
+  <div class="page-header">
+    <a href="/hr/employees" class="back-link">← HR Employees</a>
+    <h1>{{ employee.first_name }} {{ employee.last_name }}</h1>
+    <p class="subtitle">{{ employee.job_title or 'No title assigned' }} &nbsp;|&nbsp; #{{ employee.employee_number or '—' }}</p>
+  </div>
+
+  <!-- ADDRESSES PANEL -->
+  <div class="qual-panel">
+    <div class="panel-head">
+      <h3>Addresses</h3>
+      <button class="btn-small" onclick="document.getElementById('editAddresses').style.display='flex'">✎ Edit</button>
+    </div>
+    <div style="padding: 20px;">
+      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 30px;">
+        <div>
+          <h5 style="color: #f0a23a; margin-top: 0;">Mailing Address</h5>
+          <p style="color: #91a0b3; white-space: pre-wrap;">{{ employee.mailing_address or 'Not on file' }}</p>
+        </div>
+        <div>
+          <h5 style="color: #f0a23a; margin-top: 0;">Shipping Address</h5>
+          <p style="color: #91a0b3; white-space: pre-wrap;">{{ employee.shipping_address or 'Not on file' }}</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- QUALIFICATIONS PANEL -->
+  <div class="qual-panel" style="margin-top:20px">
+    <div class="panel-head">
+      <h3>Qualifications &amp; Credentials</h3>
+      <button class="btn-small" onclick="document.getElementById('addQual').style.display='flex'">+ Add Qualification</button>
+    </div>
+    {% if qualifications %}
+    <table class="qual-table">
+      <thead>
+        <tr><th>Qualification</th><th>Type</th><th>Credential #</th><th>Expires</th><th>Days Left</th><th>Status</th></tr>
+      </thead>
+      <tbody>
+        {% for q in qualifications %}
+        {% set days = q.days_until_expiration %}
+        <tr>
+          <td>
+            <strong>{{ q.qualification_name }}</strong><br>
+            <small>{{ q.qualification_code }}</small>
+          </td>
+          <td>{{ q.qualification_type }}</td>
+          <td>{{ q.credential_number or '—' }}</td>
+          <td>{{ q.expiration_date }}</td>
+          <td>
+            {% if days is not none %}
+              {% if days < 0 %}
+                <span class="badge-expired">{{ days|abs }}d ago</span>
+              {% elif days <= 30 %}
+                <span class="badge-critical">{{ days }}d</span>
+              {% elif days <= 90 %}
+                <span class="badge-warning">{{ days }}d</span>
+              {% else %}
+                <span class="badge-valid">{{ days }}d</span>
+              {% endif %}
+            {% else %}—{% endif %}
+          </td>
+          <td>
+            {% if q.status == 'expired' %}<span class="badge-expired">EXPIRED</span>
+            {% elif q.status == 'expiring_soon' %}<span class="badge-warning">EXPIRING</span>
+            {% else %}<span class="badge-valid">{{ q.status|title }}</span>{% endif %}
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    {% else %}
+    <p class="empty">No qualifications on file.</p>
+    {% endif %}
+  </div>
+
+  <!-- LICENSES PANEL -->
+  <div class="qual-panel" style="margin-top:20px">
+    <div class="panel-head">
+      <h3>Licenses</h3>
+      <button class="btn-small" onclick="document.getElementById('addLicense').style.display='flex'">+ Add License</button>
+    </div>
+    {% if licenses %}
+    <table class="qual-table">
+      <thead>
+        <tr><th>License</th><th>Number</th><th>Expires</th><th>Status</th></tr>
+      </thead>
+      <tbody>
+        {% for lic in licenses %}
+        {% set days = (lic.expiration_date - today).days %}
+        <tr>
+          <td>
+            <strong>{{ lic.license_name }}</strong><br>
+            <small>{{ lic.license_code }}</small>
+          </td>
+          <td>{{ lic.license_number }}</td>
+          <td>{{ lic.expiration_date }}</td>
+          <td>
+            {% if days < 0 %}
+              <span class="badge-expired">EXPIRED</span>
+            {% elif days <= 30 %}
+              <span class="badge-critical">{{ days }}d</span>
+            {% elif days <= 90 %}
+              <span class="badge-warning">{{ days }}d</span>
+            {% else %}
+              <span class="badge-valid">Valid</span>
+            {% endif %}
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    {% else %}
+    <p class="empty">No licenses on file.</p>
+    {% endif %}
+  </div>
+
+  <!-- CERTIFICATIONS PANEL -->
+  <div class="qual-panel" style="margin-top:20px">
+    <div class="panel-head">
+      <h3>Certifications</h3>
+      <button class="btn-small" onclick="document.getElementById('addCert').style.display='flex'">+ Add</button>
+    </div>
+    {% if certifications %}
+    <table class="qual-table">
+      <thead>
+        <tr><th>Certification</th><th>Number</th><th>Expires</th><th>Status</th></tr>
+      </thead>
+      <tbody>
+        {% for cert in certifications %}
+        {% set days = (cert.expiration_date - today).days %}
+        <tr>
+          <td>
+            <strong>{{ cert.certification_name }}</strong><br>
+            <small>{{ cert.certification_code }}</small>
+          </td>
+          <td>{{ cert.certification_number or '—' }}</td>
+          <td>{{ cert.expiration_date }}</td>
+          <td>
+            {% if days < 0 %}
+              <span class="badge-expired">EXPIRED</span>
+            {% elif days <= 30 %}
+              <span class="badge-critical">{{ days }}d</span>
+            {% elif days <= 90 %}
+              <span class="badge-warning">{{ days }}d</span>
+            {% else %}
+              <span class="badge-valid">Valid</span>
+            {% endif %}
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    {% else %}
+    <p class="empty">No certifications on file.</p>
+    {% endif %}
+  </div>
+
+  <!-- TRAINING RECORDS PANEL -->
+  {% if training_records %}
+  <div class="qual-panel" style="margin-top:20px">
+    <div class="panel-head"><h3>Training Records</h3></div>
+    <table class="qual-table">
+      <thead>
+        <tr><th>Course</th><th>Code</th><th>Completed</th></tr>
+      </thead>
+      <tbody>
+        {% for tr in training_records %}
+        <tr>
+          <td>{{ tr.course_name }}</td>
+          <td><code>{{ tr.course_code }}</code></td>
+          <td>{{ tr.completion_date or '—' }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% endif %}
+
+  <!-- TRAINING PROGRESS PANEL -->
+  {% if training_progress %}
+  <div class="qual-panel" style="margin-top:20px">
+    <div class="panel-head"><h3>Training Progress</h3></div>
+    <table class="qual-table">
+      <thead>
+        <tr><th>Kit</th><th>Position</th><th>Item</th><th>Type</th><th>Status</th><th>Completed</th></tr>
+      </thead>
+      <tbody>
+        {% for item in training_progress %}
+        <tr>
+          <td>{{ item.kit_name }}</td>
+          <td>{{ item.position_name }}</td>
+          <td>{{ item.item_name }}</td>
+          <td>{{ item.item_type }}</td>
+          <td>
+            {% if item.completed_at %}
+              <span class="badge-valid">✓ Complete</span>
+            {% else %}
+              <span class="badge-warning">Pending</span>
+            {% endif %}
+          </td>
+          <td>{{ item.completed_at or '—' }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% endif %}
+
+  <!-- EDIT ADDRESSES MODAL -->
+  <div id="editAddresses" class="modal" style="display:none">
+    <div class="modal-content">
+      <span class="close" onclick="document.getElementById('editAddresses').style.display='none'">&times;</span>
+      <h2>Edit Addresses</h2>
+      <form action="/hr/employees/{{ employee.employee_id }}/update-addresses" method="POST" class="qual-form">
+        <div class="form-group">
+          <label>Mailing Address</label>
+          <textarea name="mailing_address" rows="4">{{ employee.mailing_address or '' }}</textarea>
+        </div>
+        <div class="form-group">
+          <label>Shipping Address</label>
+          <textarea name="shipping_address" rows="4">{{ employee.shipping_address or '' }}</textarea>
+        </div>
+        <div class="form-actions">
+          <button type="submit" class="btn-primary">Save Addresses</button>
+          <button type="button" class="btn-cancel" onclick="document.getElementById('editAddresses').style.display='none'">Cancel</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ADD QUALIFICATION MODAL -->
+  <div id="addQual" class="modal" style="display:none">
+    <div class="modal-content">
+      <span class="close" onclick="document.getElementById('addQual').style.display='none'">&times;</span>
+      <h2>Add Qualification</h2>
+      <form action="/hr/employees/{{ employee.employee_id }}/add-qualification" method="POST" class="qual-form">
+        <div class="form-group">
+          <label>Qualification *</label>
+          <select name="qualification_id" required>
+            <option value="">Select qualification...</option>
+            {% for q in available_quals %}
+            <option value="{{ q.qualification_id }}">{{ q.qualification_name }} ({{ q.qualification_type }})</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Credential / License Number</label>
+            <input type="text" name="credential_number">
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Issue Date</label>
+            <input type="date" name="issue_date">
+          </div>
+          <div class="form-group">
+            <label>Expiration Date *</label>
+            <input type="date" name="expiration_date" required>
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Notes</label>
+          <textarea name="notes" rows="2"></textarea>
+        </div>
+        <div class="form-actions">
+          <button type="submit" class="btn-primary">Save</button>
+          <button type="button" class="btn-cancel" onclick="document.getElementById('addQual').style.display='none'">Cancel</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ADD LICENSE MODAL -->
+  <div id="addLicense" class="modal" style="display:none">
+    <div class="modal-content">
+      <span class="close" onclick="document.getElementById('addLicense').style.display='none'">&times;</span>
+      <h2>Add License</h2>
+      <form action="/hr/employees/{{ employee.employee_id }}/add-license" method="POST" class="qual-form">
+        <div class="form-group">
+          <label>License Type *</label>
+          <select name="license_id" required>
+            <option value="">Select license...</option>
+            {% for lic in available_licenses %}
+            <option value="{{ lic.license_id }}">{{ lic.license_name }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>License Number *</label>
+            <input type="text" name="license_number" required>
+          </div>
+          <div class="form-group">
+            <label>Issuing Authority</label>
+            <input type="text" name="issuing_authority">
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Issue Date</label>
+            <input type="date" name="issue_date">
+          </div>
+          <div class="form-group">
+            <label>Expiration Date *</label>
+            <input type="date" name="expiration_date" required>
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Notes</label>
+          <textarea name="notes" rows="2"></textarea>
+        </div>
+        <div class="form-actions">
+          <button type="submit" class="btn-primary">Save License</button>
+          <button type="button" class="btn-cancel" onclick="document.getElementById('addLicense').style.display='none'">Cancel</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ADD CERTIFICATION MODAL -->
+  <div id="addCert" class="modal" style="display:none">
+    <div class="modal-content">
+      <span class="close" onclick="document.getElementById('addCert').style.display='none'">&times;</span>
+      <h2>Add Certification</h2>
+      <form action="/hr/employees/{{ employee.employee_id }}/add-certification" method="POST" class="qual-form">
+        <div class="form-group">
+          <label>Certification Type *</label>
+          <select name="certification_id" required>
+            <option value="">Select certification...</option>
+            {% for cert in available_certs %}
+            <option value="{{ cert.certification_id }}">{{ cert.certification_name }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Certification Number</label>
+            <input type="text" name="certification_number">
+          </div>
+          <div class="form-group">
+            <label>Issuing Body</label>
+            <input type="text" name="issuing_body">
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Issue Date</label>
+            <input type="date" name="issue_date">
+          </div>
+          <div class="form-group">
+            <label>Expiration Date *</label>
+            <input type="date" name="expiration_date" required>
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Notes</label>
+          <textarea name="notes" rows="2"></textarea>
+        </div>
+        <div class="form-actions">
+          <button type="submit" class="btn-primary">Save Certification</button>
+          <button type="button" class="btn-cancel" onclick="document.getElementById('addCert').style.display='none'">Cancel</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+</div>
+{% endblock %}
+
+<style>
+.back-link { color: #0066cc; text-decoration: none; display: inline-block; margin-bottom: 10px; }
+.back-link:hover { text-decoration: underline; }
+
+.qual-panel {
+  background: #1e1e1e;
+  border: 1px solid #2d3b4b;
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.panel-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 15px 20px;
+  background: #17202b;
+  border-bottom: 2px solid #f0a23a;
+}
+
+.panel-head h3 { margin: 0; color: #fff; }
+.panel-head .btn-small { background: #f0a23a; color: #000; border: none; padding: 6px 12px; border-radius: 4px; cursor: pointer; font-weight: bold; font-size: 12px; }
+.panel-head .btn-small:hover { background: #ffc857; }
+
+.qual-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+.qual-table th { padding: 10px 15px; text-align: left; background: #17202b; color: #91a0b3; font-size: 11px; text-transform: uppercase; }
+.qual-table td { padding: 10px 15px; border-bottom: 1px solid #2d3b4b; }
+.qual-table tr:last-child td { border-bottom: none; }
+.qual-table small { color: #91a0b3; }
+
+.empty { padding: 20px; text-align: center; color: #666; }
+
+.badge-valid { background: #0a2e1a; color: #3ecf8e; padding: 3px 8px; border-radius: 4px; font-size: 11px; font-weight: bold; }
+.badge-warning { background: #2a1e00; color: #ff9800; padding: 3px 8px; border-radius: 4px; font-size: 11px; font-weight: bold; }
+.badge-critical { background: #3a0f00; color: #f36f6f; padding: 3px 8px; border-radius: 4px; font-size: 11px; font-weight: bold; }
+.badge-expired { background: #f36f6f; color: #fff; padding: 3px 8px; border-radius: 4px; font-size: 11px; font-weight: bold; }
+
+code { background: #17202b; color: #f0a23a; padding: 2px 6px; border-radius: 3px; font-size: 11px; }
+
+.modal { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.7); z-index: 500; display: flex; align-items: center; justify-content: center; }
+.modal-content { background: #1d2936; border: 1px solid #2d3b4b; border-radius: 8px; padding: 30px; width: 90%; max-width: 560px; }
+.modal-content h2 { margin-top: 0; color: #f0a23a; }
+.close { float: right; font-size: 24px; cursor: pointer; color: #91a0b3; }
+.close:hover { color: #fff; }
+
+.qual-form .form-group { margin-bottom: 14px; }
+.qual-form .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.qual-form label { display: block; color: #91a0b3; font-size: 12px; text-transform: uppercase; margin-bottom: 5px; }
+.qual-form input, .qual-form select, .qual-form textarea {
+  width: 100%; padding: 8px 10px; background: #0c1219; border: 1px solid #2d3b4b;
+  color: #e8edf3; border-radius: 4px; font-size: 13px; box-sizing: border-box;
+}
+.qual-form input:focus, .qual-form select:focus, .qual-form textarea:focus { outline: none; border-color: #f0a23a; }
+
+.form-actions { display: flex; gap: 10px; margin-top: 18px; justify-content: flex-end; }
+.btn-primary { background: #f0a23a; color: #000; border: none; padding: 8px 16px; border-radius: 4px; cursor: pointer; font-weight: bold; }
+.btn-primary:hover { background: #ffc857; }
+.btn-cancel { background: #17202b; color: #91a0b3; border: 1px solid #2d3b4b; padding: 8px 16px; border-radius: 4px; cursor: pointer; }
+.btn-cancel:hover { color: #fff; }
+</style>

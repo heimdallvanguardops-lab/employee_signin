@@ -1,0 +1,50 @@
+{% extends 'base.html' %}
+{% block content %}
+<header class="page-head">
+  <div>
+    <p class="eyebrow">ADMIN</p>
+    <h1>Setup Center</h1>
+    <p>Run bootstrap and verify core module readiness.</p>
+  </div>
+</header>
+
+<section class="panel">
+  <h2>Bootstrap</h2>
+  <form method="post">
+    <input type="hidden" name="action" value="run_bootstrap">
+    <button type="submit">Run Full Database Bootstrap</button>
+  </form>
+</section>
+
+<section class="panel">
+  <h2>Readiness</h2>
+  <table>
+    <thead>
+      <tr>
+        <th>Module</th>
+        <th>Object</th>
+        <th>Status</th>
+        <th>Records</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for item in readiness %}
+      <tr>
+        <td>{{ item.label }}</td>
+        <td>{{ item.object_name }}</td>
+        <td>{% if item.installed %}Connected{% else %}Missing{% endif %}</td>
+        <td>{% if item.count is not none %}{{ item.count }}{% else %}-{% endif %}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</section>
+
+{% if run_output %}
+<section class="panel">
+  <h2>Bootstrap Output</h2>
+  <pre style="white-space: pre-wrap;">{{ run_output }}</pre>
+  {% if run_failed %}<p>Bootstrap returned an error status.</p>{% endif %}
+</section>
+{% endif %}
+{% endblock %}

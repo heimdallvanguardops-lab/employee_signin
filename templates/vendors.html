@@ -1,0 +1,120 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="content">
+    <div class="page-header">
+        <h1>Vendors & Service Providers</h1>
+        <p class="subtitle">Find qualified vendors within your service area</p>
+    </div>
+
+    <div class="filter-section">
+        <input type="text" id="searchInput" placeholder="Search vendors..." class="search-box">
+        <a href="/admin/vendors" class="btn-primary">+ Add Vendor</a>
+    </div>
+
+    {% if vendors %}
+    <table class="data-table">
+        <thead>
+            <tr>
+                <th>Vendor Name</th>
+                <th>Category</th>
+                <th>Location</th>
+                <th>Phone</th>
+                <th>Rating</th>
+                <th>Status</th>
+                <th>Action</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for vendor in vendors %}
+            <tr>
+                <td><strong>{{ vendor.vendor_name }}</strong></td>
+                <td>{{ vendor.category_name }}</td>
+                <td>{{ vendor.city }}, {{ vendor.state }} {{ vendor.zip_code or '' }}</td>
+                <td><a href="tel:{{ vendor.phone }}">{{ vendor.phone or 'N/A' }}</a></td>
+                <td>
+                    <span class="rating">★ {{ vendor.performance_rating or '—' }}</span>
+                </td>
+                <td>
+                    {% if vendor.is_active %}
+                    <span class="badge-success">Active</span>
+                    {% else %}
+                    <span class="badge-inactive">Inactive</span>
+                    {% endif %}
+                </td>
+                <td>
+                    <a href="/vendors/{{ vendor.vendor_id }}" class="btn-small">View</a>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+    <div class="empty-state">
+        <p>No vendors found.</p>
+        <a href="/admin/vendors" class="btn-primary">Add First Vendor</a>
+    </div>
+    {% endif %}
+</div>
+
+<style>
+.filter-section {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 20px;
+}
+
+.search-box {
+    flex: 1;
+    padding: 8px 12px;
+    border: 1px solid #555;
+    background: #2a2a2a;
+    color: #fff;
+    border-radius: 4px;
+}
+
+.rating {
+    color: #ffd700;
+    font-weight: bold;
+}
+
+.badge-success {
+    background: #4caf50;
+    color: white;
+    padding: 4px 8px;
+    border-radius: 3px;
+    font-size: 12px;
+}
+
+.badge-inactive {
+    background: #666;
+    color: #ccc;
+    padding: 4px 8px;
+    border-radius: 3px;
+    font-size: 12px;
+}
+
+.btn-small {
+    background: #0066cc;
+    color: white;
+    padding: 4px 8px;
+    text-decoration: none;
+    border-radius: 3px;
+    font-size: 12px;
+}
+
+.btn-small:hover {
+    background: #0052a3;
+}
+</style>
+
+<script>
+document.getElementById('searchInput').addEventListener('keyup', function(e) {
+    const searchTerm = e.target.value.toLowerCase();
+    document.querySelectorAll('.data-table tbody tr').forEach(row => {
+        const text = row.textContent.toLowerCase();
+        row.style.display = text.includes(searchTerm) ? '' : 'none';
+    });
+});
+</script>
+{% endblock %}

@@ -1,0 +1,173 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="content">
+    <div class="page-header">
+        <a href="/certifications" class="back-link">← Back to Certifications</a>
+        <h1>{{ certification.certification_name }}</h1>
+        <span class="cert-code-large">{{ certification.certification_code }}</span>
+    </div>
+
+    <div class="detail-grid">
+        <div class="detail-section">
+            <h3>Certification Details</h3>
+            <ul class="info-list">
+                <li><strong>Code:</strong> {{ certification.certification_code }}</li>
+                <li><strong>Issuing Authority:</strong> {{ certification.issuing_authority or '—' }}</li>
+                <li><strong>Description:</strong> {{ certification.description or 'No description' }}</li>
+                <li><strong>Duration:</strong> {{ certification.duration_hours or '—' }} hours</li>
+                <li><strong>Renewal Frequency:</strong> {{ certification.renewal_frequency_months or 'No expiration' }} months</li>
+                <li><strong>Cost:</strong> ${{ "%.2f"|format(certification.cost or 0) }}</li>
+            </ul>
+        </div>
+
+        <div class="detail-section">
+            <h3>Requirements</h3>
+            <ul class="info-list">
+                <li><strong>Required:</strong> {% if certification.is_mandatory %}<span class="badge-mandatory">Yes</span>{% else %}<span class="badge-optional">Optional</span>{% endif %}</li>
+                <li><strong>Prerequisites:</strong> {{ certification.required_prerequisites or 'None' }}</li>
+            </ul>
+        </div>
+    </div>
+
+    {% if providers %}
+    <div class="detail-section">
+        <h3>Training Providers</h3>
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>Provider</th>
+                    <th>Accreditation #</th>
+                    <th>Expires</th>
+                    <th>Instructors</th>
+                    <th>Class Size</th>
+                    <th>Frequency</th>
+                    <th>Pass Rate</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for provider in providers %}
+                <tr>
+                    <td><a href="/vendors/{{ provider.vendor_id }}">{{ provider.vendor_name }}</a></td>
+                    <td>{{ provider.accreditation_number or '—' }}</td>
+                    <td>{{ provider.accreditation_expiration or '—' }}</td>
+                    <td>{{ provider.instructor_count or '—' }}</td>
+                    <td>{{ provider.class_size_max or '—' }}</td>
+                    <td>{{ provider.class_frequency or '—' }}</td>
+                    <td>{{ provider.pass_rate_percent or '—' }}%</td>
+                    <td><a href="/vendors/{{ provider.vendor_id }}" class="btn-small">View</a></td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% endif %}
+</div>
+
+<style>
+.back-link {
+    color: #0066cc;
+    text-decoration: none;
+    margin-bottom: 10px;
+    display: inline-block;
+}
+
+.back-link:hover {
+    text-decoration: underline;
+}
+
+.cert-code-large {
+    display: inline-block;
+    background: #0066cc;
+    color: white;
+    padding: 6px 12px;
+    border-radius: 4px;
+    font-size: 14px;
+    margin-left: 10px;
+    font-weight: bold;
+}
+
+.detail-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 20px;
+    margin-bottom: 30px;
+}
+
+.detail-section {
+    background: #1e1e1e;
+    padding: 20px;
+    border-radius: 8px;
+    border: 1px solid #333;
+}
+
+.detail-section h3 {
+    margin-top: 0;
+    color: #fff;
+    border-bottom: 2px solid #0066cc;
+    padding-bottom: 10px;
+}
+
+.info-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+}
+
+.info-list li {
+    padding: 8px 0;
+    border-bottom: 1px solid #333;
+}
+
+.info-list li:last-child {
+    border-bottom: none;
+}
+
+.info-list strong {
+    color: #00bfff;
+    display: block;
+    font-size: 12px;
+    text-transform: uppercase;
+    margin-bottom: 4px;
+}
+
+.badge-mandatory {
+    background: #f44336;
+    color: white;
+    padding: 2px 6px;
+    border-radius: 3px;
+    font-size: 11px;
+}
+
+.badge-optional {
+    background: #666;
+    color: #ccc;
+    padding: 2px 6px;
+    border-radius: 3px;
+    font-size: 11px;
+}
+
+.btn-small {
+    background: #0066cc;
+    color: white;
+    padding: 4px 8px;
+    text-decoration: none;
+    border-radius: 3px;
+    font-size: 12px;
+}
+
+.btn-small:hover {
+    background: #0052a3;
+}
+
+.data-table a {
+    color: #0066cc;
+    text-decoration: none;
+}
+
+.data-table a:hover {
+    text-decoration: underline;
+}
+</style>
+{% endblock %}

@@ -1,0 +1,183 @@
+# DEPLOYMENT GUIDE: EIMS Atlas on PythonAnywhere with Subdomain
+
+## Overview
+- **Main Wix Site:** heimdall-vo.com
+- **Employee Portal:** portal.heimdall-vo.com (or eims.heimdall-vo.com)
+- **Host:** PythonAnywhere
+- **Cost:** ~$5-10/month
+
+---
+
+## Part 1: PythonAnywhere Setup
+
+### 1.1 Create PythonAnywhere Account
+1. Go to https://www.pythonanywhere.com
+2. Sign up for a free or paid account
+3. Verify your email
+
+### 1.2 Upload Your Code
+In PythonAnywhere dashboard:
+1. Go to **Files** tab
+2. Upload all files from Project_Atlas folder:
+   - `app.py`
+   - `db.py`
+   - `requirements.txt`
+   - `.env` (with your database credentials)
+   - `templates/` folder
+   - `static/` folder
+
+### 1.3 Create a Web App
+1. Go to **Web** tab
+2. Click "Add a new web app"
+3. Choose:
+   - Domain: `yourname.pythonanywhere.com` (temporary - will change)
+   - Framework: Python (3.14 if available, otherwise 3.11)
+4. WSGI configuration:
+   - Replace the WSGI file with content below
+
+### 1.4 WSGI Configuration File
+Replace `/var/www/yourname_pythonanywhere_com_wsgi.py` with:
+
+```python
+import sys
+import os
+
+# Add your app directory to path
+path = '/home/yourname/mysite'
+if path not in sys.path:
+    sys.path.append(path)
+
+# Load environment variables
+from dotenv import load_dotenv
+load_dotenv(os.path.join(path, '.env'))
+
+# Import and run Flask app
+from app import app as application
+```
+
+### 1.5 Set Environment Variables
+1. In PythonAnywhere Web tab, scroll to **Virtualenv** section
+2. Ensure you're using Python 3.11+
+3. Install packages: Click the virtualenv path and run:
+   ```bash
+   pip install -r requirements.txt
+   ```
+
+### 1.6 Test It
+- Reload your web app
+- Visit `https://yourname.pythonanywhere.com/login`
+- You should see the login page
+
+---
+
+## Part 2: Domain Configuration
+
+### 2.1 Update Wix DNS Settings
+1. Log into your **Wix account**
+2. Go to **Site Settings** → **Domains** → **heimdall-vo.com**
+3. Click **Manage DNS** or **Connect Domain**
+4. Add a CNAME record:
+   - **Subdomain:** `portal` (or `eims`)
+   - **Points to:** `yourname.pythonanywhere.com`
+   - **TTL:** 3600 (standard)
+
+### 2.2 Configure PythonAnywhere for Custom Domain
+1. In PythonAnywhere **Web** tab
+2. Find your web app entry
+3. Click **Web app configuration**
+4. Under "Serving via HTTPS from these domains" add:
+   - `portal.heimdall-vo.com`
+5. Click **Reload web app**
+
+### 2.3 Set Up HTTPS Certificate
+1. PythonAnywhere should auto-generate a certificate
+2. If not, go to **Web** tab
+3. Click **Force HTTPS** option
+4. Wait 15 minutes for DNS propagation
+
+### 2.4 Verify Domain Works
+- Wait 30 minutes for DNS to propagate
+- Visit `https://portal.heimdall-vo.com/login`
+- Should display your EIMS login page
+
+---
+
+## Part 3: Wix Integration
+
+### 3.1 Add Employee Login Button to Wix
+1. Go to your **Wix site editor**
+2. Add a new page or section called "Employee Portal"
+3. Add a **Button** element
+4. Configure button:
+   - **Text:** "Employee Login" or "Staff Portal"
+   - **Link:** `https://portal.heimdall-vo.com/login`
+   - **Target:** Open in new tab (recommended)
+5. **Design** as needed to match your brand
+
+### 3.2 Add Security Notice (Optional)
+Add text near the button:
+```
+This employee portal is for Heimdall Vanguard Operations staff only.
+Login credentials are provided to authorized personnel.
+All access is logged and monitored.
+```
+
+---
+
+## Part 4: Maintenance & Updates
+
+### 4.1 Update Code on PythonAnywhere
+1. Upload updated files via **Files** tab
+2. In **Web** tab, click **Reload web app**
+3. Changes live in ~30 seconds
+
+### 4.2 Database Backup
+- Set up automated backups in PostgreSQL
+- Store backups to secure cloud storage (Google Drive, OneDrive, etc.)
+
+### 4.3 Monitor Performance
+- PythonAnywhere dashboard shows:
+  - CPU usage
+  - Memory usage
+  - Uptime
+  - Error logs
+
+---
+
+## Part 5: Troubleshooting
+
+### App not loading?
+1. Check PythonAnywhere error logs (**Web** tab)
+2. Verify `.env` file exists and has correct credentials
+3. Reload the web app
+
+### Database connection fails?
+1. Check `ATLAS_DATABASE_URL` in `.env`
+2. Verify database is accessible from PythonAnywhere IP
+3. Add PythonAnywhere IP to database firewall rules
+
+### Custom domain not working?
+1. Verify DNS CNAME record is correct
+2. Wait at least 30 minutes for propagation
+3. Clear browser cache (Ctrl+F5)
+4. Check PythonAnywhere **Web** tab for domain configuration
+
+---
+
+## Next Steps After Deployment
+
+1. **Monitor** - Watch for errors in first week
+2. **Test** - Have employees try logging in
+3. **Customize** - Add company branding, logo, etc.
+4. **SSL Certificate Renewal** - PythonAnywhere handles automatically
+5. **Plan scaling** - If user base grows, upgrade PythonAnywhere plan
+
+---
+
+## Cost Breakdown
+- **PythonAnywhere:** $5-10/month (depending on plan)
+- **Domain:** $0 (you already own heimdall-vo.com on Wix)
+- **Database:** Already running locally (or move to cloud PostgreSQL ~$15/month)
+- **SSL Certificate:** Free (auto-generated by PythonAnywhere)
+
+**Total Monthly Cost:** $5-25/month depending on choices

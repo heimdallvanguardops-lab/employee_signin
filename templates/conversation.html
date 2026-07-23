@@ -1,0 +1,230 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="content">
+  <div class="page-header">
+    <a href="{{ url_for('messages_inbox') }}" class="back-link">← Messages</a>
+    <h1>{{ conversation.conversation_name or conversation.participants }}</h1>
+  </div>
+
+  <div class="conversation-container">
+    <!-- Messages Display -->
+    <div class="messages-display">
+      {% if messages %}
+        <div class="messages-list">
+          {% for msg in messages %}
+          <div class="message-group" data-sender="{{ msg.sender_id }}">
+            <div class="message-item {% if msg.sender_id == session.get('user_id') %}sent{% else %}received{% endif %}">
+              <div class="message-header">
+                <span class="message-sender">{{ msg.sender_name }}</span>
+                <span class="message-time">{{ msg.created_at.strftime('%I:%M %p') if msg.created_at else '' }}</span>
+                {% if msg.is_edited %}
+                <span class="message-edited">(edited)</span>
+                {% endif %}
+              </div>
+              <div class="message-content">
+                {{ msg.message_text }}
+              </div>
+              {% if msg.sender_id == session.get('user_id') %}
+              <div class="message-actions">
+                <form method="POST" action="{{ url_for('delete_message', message_id=msg.message_id) }}" style="display: inline;">
+                  <button type="submit" class="msg-delete" onclick="return confirm('Delete this message?')">🗑 Delete</button>
+                </form>
+              </div>
+              {% endif %}
+            </div>
+          </div>
+          {% endfor %}
+        </div>
+      {% else %}
+        <div class="empty-conversation">
+          <p>No messages yet. Start the conversation!</p>
+        </div>
+      {% endif %}
+    </div>
+
+    <!-- Message Input -->
+    <div class="message-compose">
+      <form method="POST" action="{{ url_for('send_message') }}" class="compose-form">
+        <input type="hidden" name="conversation_id" value="{{ conversation.conversation_id }}">
+        <div class="compose-input-group">
+          <textarea 
+            name="message_text" 
+            class="compose-textarea" 
+            placeholder="Type a message..."
+            required></textarea>
+          <button type="submit" class="btn-send">Send</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<style>
+.conversation-container {
+  display: flex;
+  flex-direction: column;
+  height: calc(100vh - 200px);
+  background: white;
+  border-radius: 4px;
+  overflow: hidden;
+}
+
+.messages-display {
+  flex: 1;
+  overflow-y: auto;
+  padding: 20px;
+  background: #f9f9f9;
+}
+
+.messages-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.message-group {
+  display: flex;
+  margin-bottom: 10px;
+}
+
+.message-group[data-sender="{{ session.get('user_id') }}"] {
+  justify-content: flex-end;
+}
+
+.message-item {
+  max-width: 60%;
+  padding: 12px 15px;
+  border-radius: 8px;
+  background: #e3e3e3;
+  color: #333;
+}
+
+.message-item.sent {
+  background: #007bff;
+  color: white;
+  margin-left: auto;
+}
+
+.message-item.received {
+  background: #e3e3e3;
+  color: #333;
+  margin-right: auto;
+}
+
+.message-header {
+  display: flex;
+  gap: 10px;
+  font-size: 12px;
+  margin-bottom: 5px;
+  opacity: 0.8;
+}
+
+.message-sender {
+  font-weight: 600;
+}
+
+.message-time {
+  font-size: 11px;
+}
+
+.message-edited {
+  font-style: italic;
+  font-size: 10px;
+}
+
+.message-content {
+  word-wrap: break-word;
+  line-height: 1.4;
+}
+
+.message-actions {
+  margin-top: 8px;
+  font-size: 12px;
+}
+
+.msg-delete {
+  background: none;
+  border: none;
+  color: inherit;
+  cursor: pointer;
+  opacity: 0.7;
+  font-size: 11px;
+}
+
+.msg-delete:hover {
+  opacity: 1;
+}
+
+.empty-conversation {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  color: #999;
+}
+
+.message-compose {
+  padding: 15px;
+  background: white;
+  border-top: 1px solid #ddd;
+}
+
+.compose-form {
+  width: 100%;
+}
+
+.compose-input-group {
+  display: flex;
+  gap: 10px;
+}
+
+.compose-textarea {
+  flex: 1;
+  padding: 10px;
+  border: 1px solid #ddd;
+  border-radius: 4px;
+  font-family: inherit;
+  font-size: 14px;
+  resize: none;
+  min-height: 60px;
+  max-height: 150px;
+}
+
+.compose-textarea:focus {
+  outline: none;
+  border-color: #007bff;
+  box-shadow: 0 0 5px rgba(0, 123, 255, 0.3);
+}
+
+.btn-send {
+  padding: 10px 20px;
+  background: #007bff;
+  color: white;
+  border: none;
+  border-radius: 4px;
+  cursor: pointer;
+  font-weight: 500;
+  align-self: flex-end;
+}
+
+.btn-send:hover {
+  background: #0056b3;
+}
+</style>
+
+<script>
+// Auto-scroll to bottom when page loads
+window.addEventListener('load', function() {
+  const messagesDisplay = document.querySelector('.messages-display');
+  messagesDisplay.scrollTop = messagesDisplay.scrollHeight;
+});
+
+// Auto-scroll when new message is sent (on page refresh)
+document.addEventListener('DOMContentLoaded', function() {
+  const messagesDisplay = document.querySelector('.messages-display');
+  if (messagesDisplay) {
+    messagesDisplay.scrollTop = messagesDisplay.scrollHeight;
+  }
+});
+</script>
+{% endblock %}

@@ -1,0 +1,126 @@
+{% extends "base.html" %}
+
+{% block title %}Employee Portal - Dashboard{% endblock %}
+
+{% block content %}
+<div class="container-fluid mt-5">
+    <div class="row mb-4">
+        <div class="col-md-8">
+            <h1>Welcome, {{ user.display_name }}!</h1>
+            <p class="text-muted">Employee Self-Service Portal</p>
+        </div>
+    </div>
+
+    <!-- Alerts for Expiring Certifications -->
+    {% if alerts %}
+    <div class="alert alert-danger alert-dismissible fade show" role="alert">
+        <strong>⚠️ Certification Alerts!</strong>
+        <ul class="mb-0 mt-2">
+            {% for alert in alerts %}
+            <li>
+                <strong>{{ alert.qualification_name }}</strong> expires in 
+                {% if alert.days_remaining <= 0 %}
+                    <span class="badge badge-danger">EXPIRED</span>
+                {% elif alert.days_remaining <= 7 %}
+                    <span class="badge badge-danger">{{ alert.days_remaining }} days</span>
+                {% else %}
+                    <span class="badge badge-warning">{{ alert.days_remaining }} days</span>
+                {% endif %}
+            </li>
+            {% endfor %}
+        </ul>
+        <button type="button" class="close" data-dismiss="alert" aria-label="Close">
+            <span aria-hidden="true">&times;</span>
+        </button>
+    </div>
+    {% endif %}
+
+    <!-- Quick Stats Row -->
+    <div class="row mb-4">
+        <!-- Clock Status Card -->
+        <div class="col-md-4">
+            <div class="card">
+                <div class="card-body">
+                    <h5 class="card-title">Clock Status</h5>
+                    <p class="text-muted"><small>View and manage your time clock</small></p>
+                    <a href="{{ url_for('employee_clock') }}" class="btn btn-sm btn-primary mt-3">Time Clock</a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Today's Hours Card -->
+        <div class="col-md-4">
+            <div class="card">
+                <div class="card-body">
+                    <h5 class="card-title">Today's Hours</h5>
+                    <h3 class="text-primary">{{ "%.2f"|format(today_hours.hours_worked or 0) }} hrs</h3>
+                    <p class="text-muted"><small>Hours worked today</small></p>
+                    <a href="{{ url_for('employee_clock') }}" class="btn btn-sm btn-outline-primary mt-3">View Details</a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Current Earnings Card -->
+        <div class="col-md-4">
+            <div class="card">
+                <div class="card-body">
+                    <h5 class="card-title">Current Pay Period</h5>
+                    {% if earnings %}
+                        <h3 class="text-success">${{ "%.2f"|format(earnings.gross_pay or 0) }}</h3>
+                        <p class="text-muted"><small>Gross Pay</small></p>
+                        <small class="text-muted">
+                            {{ earnings.pay_period_start.strftime('%m/%d') }} - {{ earnings.pay_period_end.strftime('%m/%d') }}
+                        </small>
+                    {% else %}
+                        <p class="text-muted">No active pay period</p>
+                    {% endif %}
+                    <a href="{{ url_for('employee_earnings') }}" class="btn btn-sm btn-outline-success mt-3">View Earnings</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Certifications Summary -->
+    <div class="row">
+        <div class="col-md-12">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="card-title mb-0">Certifications & Qualifications</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row text-center">
+                        <div class="col-md-4">
+                            <h6>Need Attention</h6>
+                            <p class="display-4 text-danger">⚠️ {{ alerts|length }}</p>
+                            <small class="text-muted">Expiring Soon</small>
+                        </div>
+                        <div class="col-md-4">
+                            <h6>Status</h6>
+                            <p class="display-4 text-info">📋</p>
+                            <small class="text-muted">View All Certifications</small>
+                        </div>
+                        <div class="col-md-4">
+                            <a href="{{ url_for('employee_certifications') }}" class="btn btn-primary btn-lg">
+                                Manage Certifications
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Quick Links -->
+    <div class="row mt-4">
+        <div class="col-md-12">
+            <h5 class="mb-3">Quick Links</h5>
+            <div class="btn-group" role="group">
+                <a href="{{ url_for('employee_clock') }}" class="btn btn-outline-primary">⏰ Clock In/Out</a>
+                <a href="{{ url_for('employee_earnings') }}" class="btn btn-outline-success">💰 View Earnings</a>
+                <a href="{{ url_for('employee_certifications') }}" class="btn btn-outline-info">📋 Certifications</a>
+                <a href="{{ url_for('messages_inbox') }}" class="btn btn-outline-warning">💬 Messages</a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
